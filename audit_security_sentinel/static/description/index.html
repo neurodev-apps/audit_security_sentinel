@@ -71,7 +71,7 @@
         <td style="padding:32px 0 32px 36px;border-top:1px solid #E6EBF2;border-left:1px solid #E6EBF2;">
           <i class="fa fa-check-circle" style="color:#0A7C8A;font-size:19px;"></i>
           <div style="font-family:'Lato','Segoe UI',-apple-system,Helvetica,Arial,sans-serif;font-weight:700;color:#102338;font-size:18px;margin:13px 0 8px;">Automated integrity checks</div>
-          <div style="font-size:14.5px;line-height:1.68;color:#51607A;">A scheduled cron recomputes the full chain and instantly alerts Compliance Officers on any tampering, deletion or reordering.</div>
+          <div style="font-size:14.5px;line-height:1.68;color:#51607A;">A weekly check recomputes the full chain and leaves an alert in the inbox of every Compliance Officer on any tampering, deletion or reordering. The dashboard tells if it ever stops running.</div>
         </td>
       </tr>
       <tr valign="top">
@@ -143,7 +143,7 @@
         <td style="font-family:'Lato','Segoe UI',-apple-system,Helvetica,Arial,sans-serif;font-family:'Lato','Segoe UI',-apple-system,Helvetica,Arial,sans-serif;color:#0A7C8A;font-size:28px;padding:30px 0 6px;border-top:1px solid #E6EBF2;">04</td>
         <td style="padding:28px 0 4px 18px;border-top:1px solid #E6EBF2;">
           <div style="font-family:'Lato','Segoe UI',-apple-system,Helvetica,Arial,sans-serif;font-weight:700;color:#102338;font-size:19px;margin-bottom:7px;">Monitor &amp; prove</div>
-          <div style="font-size:14.5px;line-height:1.68;color:#51607A;max-width:640px;">Watch the live dashboard, export compliance reports for auditors, and let the integrity cron verify the whole chain &mdash; alerting officers the moment anything breaks.</div>
+          <div style="font-size:14.5px;line-height:1.68;color:#51607A;max-width:640px;">Watch the live dashboard, export compliance reports for auditors, and let the weekly check verify the whole chain &mdash; and alert your officers if anything broke.</div>
         </td>
       </tr>
     </table>
@@ -154,11 +154,11 @@
     <div style="font-family:'Lato','Segoe UI',-apple-system,Helvetica,Arial,sans-serif;font-size:11.5px;letter-spacing:3px;"><span style="color:#0A7C8A;">&sect;&nbsp;05</span>&nbsp;&nbsp;<span style="color:#647688;">&middot;&nbsp;&nbsp;SPECIFICATION</span></div>
     <div style="font-family:'Lato','Segoe UI',-apple-system,Helvetica,Arial,sans-serif;font-size:31px;color:#102338;font-weight:700;letter-spacing:-.4px;margin:13px 0 0;">Technical details</div>
     <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:32px;">
-      <tr><td style="font-family:'Lato','Segoe UI',-apple-system,Helvetica,Arial,sans-serif;color:#647688;width:34%;font-size:11.5px;letter-spacing:1.5px;padding:15px 0;border-bottom:1px solid #E6EBF2;vertical-align:top;">ODOO&nbsp;VERSION</td><td style="font-size:14.5px;line-height:1.68;color:#51607A;padding:15px 0;border-bottom:1px solid #E6EBF2;color:#33425A;">17.0 &middot; also published for 18.0 and 19.0</td></tr>
-      <tr><td style="font-family:'Lato','Segoe UI',-apple-system,Helvetica,Arial,sans-serif;color:#647688;font-size:11.5px;letter-spacing:1.5px;padding:15px 0;border-bottom:1px solid #E6EBF2;vertical-align:top;">MODULE&nbsp;VERSION</td><td style="font-size:14.5px;line-height:1.68;color:#51607A;padding:15px 0;border-bottom:1px solid #E6EBF2;color:#33425A;">17.0.2.1.5</td></tr>
+      <tr><td style="font-family:'Lato','Segoe UI',-apple-system,Helvetica,Arial,sans-serif;color:#647688;width:34%;font-size:11.5px;letter-spacing:1.5px;padding:15px 0;border-bottom:1px solid #E6EBF2;vertical-align:top;">ODOO&nbsp;VERSION</td><td style="font-size:14.5px;line-height:1.68;color:#51607A;padding:15px 0;border-bottom:1px solid #E6EBF2;color:#33425A;">19.0 &middot; also published for 17.0 and 18.0</td></tr>
+      <tr><td style="font-family:'Lato','Segoe UI',-apple-system,Helvetica,Arial,sans-serif;color:#647688;font-size:11.5px;letter-spacing:1.5px;padding:15px 0;border-bottom:1px solid #E6EBF2;vertical-align:top;">MODULE&nbsp;VERSION</td><td style="font-size:14.5px;line-height:1.68;color:#51607A;padding:15px 0;border-bottom:1px solid #E6EBF2;color:#33425A;">19.0.2.3.0</td></tr>
       <tr><td style="font-family:'Lato','Segoe UI',-apple-system,Helvetica,Arial,sans-serif;color:#647688;font-size:11.5px;letter-spacing:1.5px;padding:15px 0;border-bottom:1px solid #E6EBF2;vertical-align:top;">INTEGRITY</td><td style="font-size:14.5px;line-height:1.68;color:#51607A;padding:15px 0;border-bottom:1px solid #E6EBF2;color:#33425A;">Chained HMAC-SHA256 with per-record previous-hash link &middot; versioned (legacy SHA-256 still verifiable)</td></tr>
-      <tr><td style="font-family:'Lato','Segoe UI',-apple-system,Helvetica,Arial,sans-serif;color:#647688;font-size:11.5px;letter-spacing:1.5px;padding:15px 0;border-bottom:1px solid #E6EBF2;vertical-align:top;">ORM&nbsp;HOOK</td><td style="font-size:14.5px;line-height:1.68;color:#51607A;padding:15px 0;border-bottom:1px solid #E6EBF2;color:#33425A;">Safe patch on create / write / unlink, savepoint-isolated &middot; double-patch guard &middot; uninstall hook</td></tr>
-      <tr><td style="font-family:'Lato','Segoe UI',-apple-system,Helvetica,Arial,sans-serif;color:#647688;font-size:11.5px;letter-spacing:1.5px;padding:15px 0;border-bottom:1px solid #E6EBF2;vertical-align:top;">PERFORMANCE</td><td style="font-size:14.5px;line-height:1.68;color:#51607A;padding:15px 0;border-bottom:1px solid #E6EBF2;color:#33425A;">5-minute rule cache &middot; composite DB indexes &middot; batch SQL &middot; concurrency-safe chain append</td></tr>
+      <tr><td style="font-family:'Lato','Segoe UI',-apple-system,Helvetica,Arial,sans-serif;color:#647688;font-size:11.5px;letter-spacing:1.5px;padding:15px 0;border-bottom:1px solid #E6EBF2;vertical-align:top;">ORM&nbsp;HOOK</td><td style="font-size:14.5px;line-height:1.68;color:#51607A;padding:15px 0;border-bottom:1px solid #E6EBF2;color:#33425A;">Safe patch on create / write / unlink, savepoint-isolated &middot; double-patch guard &middot; safe with several databases per server</td></tr>
+      <tr><td style="font-family:'Lato','Segoe UI',-apple-system,Helvetica,Arial,sans-serif;color:#647688;font-size:11.5px;letter-spacing:1.5px;padding:15px 0;border-bottom:1px solid #E6EBF2;vertical-align:top;">PERFORMANCE</td><td style="font-size:14.5px;line-height:1.68;color:#51607A;padding:15px 0;border-bottom:1px solid #E6EBF2;color:#33425A;">No extra queries on models without a rule &middot; composite DB indexes &middot; batch SQL &middot; concurrency-safe chain append</td></tr>
       <tr><td style="font-family:'Lato','Segoe UI',-apple-system,Helvetica,Arial,sans-serif;color:#647688;font-size:11.5px;letter-spacing:1.5px;padding:15px 0;border-bottom:1px solid #E6EBF2;vertical-align:top;">REPORTS</td><td style="font-size:14.5px;line-height:1.68;color:#51607A;padding:15px 0;border-bottom:1px solid #E6EBF2;color:#33425A;">PDF (QWeb) and Excel &middot; formula-injection-safe export</td></tr>
       <tr><td style="font-family:'Lato','Segoe UI',-apple-system,Helvetica,Arial,sans-serif;color:#647688;font-size:11.5px;letter-spacing:1.5px;padding:15px 0;border-bottom:1px solid #E6EBF2;vertical-align:top;">LICENSE</td><td style="font-size:14.5px;line-height:1.68;color:#51607A;padding:15px 0;border-bottom:1px solid #E6EBF2;color:#33425A;">OPL-1 (Odoo Proprietary) &middot; English &amp; Spanish included</td></tr>
     </table>
@@ -171,7 +171,7 @@
     <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:34px;"><tr valign="top">
       <td width="33.33%" style="padding-right:30px;">
         <div style="font-family:'Lato','Segoe UI',-apple-system,Helvetica,Arial,sans-serif;font-weight:700;color:#0A7C8A;font-size:17px;">Insider-proof by design</div>
-        <div style="font-size:14.5px;line-height:1.68;color:#51607A;margin-top:10px;">Even a database administrator can&rsquo;t silently alter a record &mdash; any change breaks the cryptographic chain and surfaces on the next check.</div>
+        <div style="font-size:14.5px;line-height:1.68;color:#51607A;margin-top:10px;">Edit or delete a record straight in the database and the next check reports it.</div>
       </td>
       <td width="33.33%" style="padding:0 30px;border-left:1px solid #E6EBF2;">
         <div style="font-family:'Lato','Segoe UI',-apple-system,Helvetica,Arial,sans-serif;font-weight:700;color:#0A7C8A;font-size:17px;">Built for multi-company</div>
@@ -189,7 +189,7 @@
     <div style="font-family:'Lato','Segoe UI',-apple-system,Helvetica,Arial,sans-serif;font-size:11.5px;letter-spacing:3px;"><span style="color:#0A7C8A;">&sect;&nbsp;07</span>&nbsp;&nbsp;<span style="color:#647688;">&middot;&nbsp;&nbsp;PAIRS&nbsp;WITH</span></div>
     <div style="font-family:'Lato','Segoe UI',-apple-system,Helvetica,Arial,sans-serif;font-size:31px;color:#102338;font-weight:700;letter-spacing:-.4px;margin:13px 0 0;">Where the fraud actually happens</div>
     <div style="font-size:16px;line-height:1.72;color:#33425A;max-width:640px;margin:22px 0 0;">
-      Security Sentinel keeps the record honest and impossible to rewrite. But at the point of sale, the loss rarely looks like a database edit. It looks like a discount that should not exist, a refund for a sale that never happened, a void after hours. Catching that as it happens is the job of its companion module, <b>POS Sentinel</b>.
+      Security Sentinel keeps the record honest: whoever rewrites it leaves a broken chain behind. But at the point of sale, the loss rarely looks like a database edit. It looks like a discount that should not exist, a refund for a sale that never happened, a void after hours. Catching that as it happens is the job of its companion module, <b>POS Sentinel</b>.
     </div>
     <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:36px;"><tr valign="top">
       <td width="50%" style="padding-right:36px;">
@@ -198,7 +198,7 @@
       </td>
       <td width="50%" style="padding-left:36px;border-left:1px solid #E6EBF2;">
         <div style="font-family:'Lato','Segoe UI',-apple-system,Helvetica,Arial,sans-serif;font-weight:700;color:#0A7C8A;font-size:17px;">What POS Sentinel adds</div>
-        <div style="font-size:14.5px;line-height:1.68;color:#51607A;margin-top:10px;">Watches 18 behavioral events at the till, scores voids, discounts and below-cost sales, and alerts you in real time.</div>
+        <div style="font-size:14.5px;line-height:1.68;color:#51607A;margin-top:10px;">Watches 15 behavioral events at the till, scores voids, discounts and below-cost sales, and alerts you in real time.</div>
       </td>
     </tr></table>
     <div style="font-size:15px;line-height:1.7;color:#33425A;max-width:640px;margin:30px 0 0;">

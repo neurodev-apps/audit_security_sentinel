@@ -35,6 +35,8 @@ import logging
 import secrets
 from datetime import timedelta
 
+from markupsafe import Markup
+
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
 
@@ -353,28 +355,16 @@ class AuditAnchor(models.Model):
     def _notify_local_alert(self, alert):
         """Warn Compliance Officers without waiting for the weekly cron."""
         self.ensure_one()
-        manager_group = self.env.ref(
-            'audit_security_sentinel.group_audit_manager', raise_if_not_found=False
-        )
-        if not manager_group:
-            return
-        partner_ids = manager_group.user_ids.mapped('partner_id').ids
-        if not partner_ids:
-            return
-        self.env['mail.message'].sudo().create({
-            'subject': _('Security Sentinel: Integrity Anchor Alert'),
-            'body': _(
+        self.env['audit.log']._notify_officers(
+            _('Security Sentinel: Integrity Anchor Alert'),
+            Markup(_(
                 "<p><b>⚠ Audit log entries disappeared</b></p>"
                 "<p>%(alert)s</p>"
-                "<p>The external anchor recorded this. Investigate immediately.</p>",
-                alert=alert,
-            ),
-            'message_type': 'notification',
-            'subtype_id': self.env.ref('mail.mt_note').id,
-            'partner_ids': [(6, 0, partner_ids)],
-            'model': self._name,
-            'res_id': self.id,
-        })
+                "<p>The external anchor recorded this. Investigate immediately.</p>"
+            )) % {'alert': alert},
+            model=self._name,
+            res_id=self.id,
+        )
 
     # ----------------------------------------------------------------
     # Registration

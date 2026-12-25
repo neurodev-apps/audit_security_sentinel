@@ -96,11 +96,7 @@
         </field>
     </record>
 
-    <menuitem id="menu_audit_anchors"
-              name="Integrity Anchors"
-              parent="menu_audit_security_root"
-              action="action_audit_anchor"
-              groups="audit_security_sentinel.group_audit_manager"
-              sequence="20"/>
+    <!-- No menu and no settings: the custody service that receives the anchors is not
+         running yet, and it still has to compare the entry that it certified last. -->
 
 </odoo>

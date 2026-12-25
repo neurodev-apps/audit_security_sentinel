@@ -100,16 +100,18 @@ class AuditReportWizard(models.TransientModel):
     # Domain helpers
     # -------------------------------------------------------------------------
 
+    def _get_period(self):
+        """Start and end of the days chosen, as the user lives them, in UTC."""
+        self.ensure_one()
+        day_start = self.env['audit.log']._day_start
+        return day_start(self.date_from), day_start(self.date_to + timedelta(days=1))
+
     def _build_domain(self):
         """Build the search domain for audit.log based on wizard filters."""
         self.ensure_one()
 
-        domain = [
-            ('create_date', '>=', fields.Datetime.to_datetime(self.date_from)),
-            ('create_date', '<', fields.Datetime.to_datetime(
-                self.date_to + timedelta(days=1)
-            )),
-        ]
+        date_from, date_to = self._get_period()
+        domain = [('create_date', '>=', date_from), ('create_date', '<', date_to)]
 
         # Action type filter
         action_types = []
@@ -135,12 +137,13 @@ class AuditReportWizard(models.TransientModel):
         if self.user_ids:
             domain.append(('user_id', 'in', self.user_ids.ids))
 
-        # Company filter — non-managers see only their companies
+        # Company filter — non-managers get what they see on screen: their companies, and
+        # what belongs to none, as most contacts do
         manager_group = self.env.ref(
             'audit_security_sentinel.group_audit_manager', raise_if_not_found=False
         )
         if manager_group and not self.env.user.has_group('audit_security_sentinel.group_audit_manager'):
-            domain.append(('company_id', 'in', self.env.companies.ids))
+            domain += ['|', ('company_id', '=', False), ('company_id', 'in', self.env.companies.ids)]
 
         return domain
 
@@ -161,7 +164,7 @@ class AuditReportWizard(models.TransientModel):
                 count=count,
                 max=MAX_RECORDS,
             ))
-        return self.env['audit.log'].sudo().search(domain, order='create_date desc')
+        return self.env['audit.log'].sudo().search(domain, order='create_date desc, id desc')
 
     def _effective_include_details(self):
         """CR-07: only Compliance Officers may export change details.
@@ -180,20 +183,23 @@ class AuditReportWizard(models.TransientModel):
     # Summary statistics
     # -------------------------------------------------------------------------
 
+    def _get_action_labels(self):
+        """Name of each action type, in the language of the user."""
+        return dict(self.env['audit.log']._fields['action_type']._description_selection(self.env))
+
     def _compute_summary(self, logs):
         """Compute summary statistics from a recordset of audit logs.
 
         Returns a dict with keys: total, by_action, by_model, by_user.
         """
+        action_labels = self._get_action_labels()
         by_action = {}
         by_model = {}
         by_user = {}
 
         for log in logs:
             # By action type
-            action_label = dict(
-                self.env['audit.log']._fields['action_type'].selection
-            ).get(log.action_type, log.action_type)
+            action_label = action_labels.get(log.action_type, log.action_type)
             by_action[action_label] = by_action.get(action_label, 0) + 1
 
             # By model
@@ -215,27 +221,35 @@ class AuditReportWizard(models.TransientModel):
     # Integrity verification
     # -------------------------------------------------------------------------
 
-    def _verify_integrity(self, logs):
-        """Verify hash integrity for a set of logs.
+    def _verify_integrity(self):
+        """Verify every entry of the period: signature and chain (CR-02).
 
-        Uses the per-record algorithm via ``_recompute_hash`` (v1 legacy
-        SHA-256 or v2 HMAC over the full payload). The full chain-link check —
-        which also detects deleted/reordered records — runs over the complete
-        table in ``audit.log._cron_verify_integrity``; here the report only
-        checks the own hashes of the filtered records.
+        The filters do not matter here. An entry that was deleted is not in the list
+        of the report: what gives it away is the one that comes after it in the log,
+        whoever made it.
 
         Returns a dict with keys: total_checked, passed, failed, failed_ids.
         """
-        total = len(logs)
-        failed_ids = []
-
-        for log in logs:
-            try:
-                if log.hash != log._recompute_hash():
-                    failed_ids.append(log.id)
-            except Exception:
-                # If hash verification fails entirely, flag it
-                failed_ids.append(log.id)
+        cr = self.env.cr
+        start, end = self._get_period()
+        cr.execute(
+            "SELECT MIN(id), MAX(id) FROM audit_log WHERE create_date >= %s AND create_date < %s",
+            (start, end))
+        first_id, last_id = cr.fetchone()
+        # The entry that follows tells if the last ones of the period, or all of them,
+        # were deleted. It is verified too, but it does not count.
+        if last_id:
+            cr.execute("SELECT id FROM audit_log WHERE id > %s ORDER BY id LIMIT 1", (last_id,))
+        else:
+            cr.execute(
+                "SELECT id FROM audit_log WHERE create_date >= %s ORDER BY create_date, id LIMIT 1",
+                (end,))
+        next_id = (cr.fetchone() or [None])[0]
+        total, failed_ids = 0, []
+        if first_id or next_id:
+            total, failed_ids = self.env['audit.log']._verify_entries(
+                first_id or next_id, next_id or last_id)
+            total -= bool(next_id)
 
         return {
             'total_checked': total,
@@ -259,7 +273,7 @@ class AuditReportWizard(models.TransientModel):
 
         logs = self._get_logs()
         summary = self._compute_summary(logs)
-        integrity = self._verify_integrity(logs)
+        integrity = self._verify_integrity()
         inc_details = self._effective_include_details()  # CR-07
 
         buffer = io.BytesIO()
@@ -397,9 +411,7 @@ class AuditReportWizard(models.TransientModel):
         ws_logs.freeze_panes(1, 0)
         ws_logs.autofilter(0, 0, 0, len(headers) - 1)
 
-        action_labels = dict(
-            self.env['audit.log']._fields['action_type'].selection
-        )
+        action_labels = self._get_action_labels()
 
         for row_idx, log in enumerate(logs, start=1):
             # xlsxwriter requires naive datetime objects (no tzinfo)
@@ -435,6 +447,11 @@ class AuditReportWizard(models.TransientModel):
 
         row = 0
         ws_integrity.write(row, 0, _('Hash Integrity Verification'), fmt_title)
+        row += 2
+        ws_integrity.write(
+            row, 0,
+            _('Every record of the period, listed or not: its signature and its place in the chain.'),
+        )
         row += 2
         ws_integrity.write(row, 0, _('Total Records Checked:'))
         ws_integrity.write(row, 1, integrity['total_checked'], fmt_number)
@@ -509,15 +526,21 @@ class AuditReportWizard(models.TransientModel):
     def action_export_pdf(self):
         """Generate a PDF compliance report via QWeb."""
         self.ensure_one()
+        # Raises here what would otherwise break in the middle of the download.
+        self._build_domain()
+        return self.env.ref('audit_security_sentinel.action_report_audit').report_action(self)
+
+    def _get_report_data(self):
+        """Content of the PDF. It is computed when printing, and never goes through the browser."""
+        self.ensure_one()
 
         logs = self._get_logs()
         summary = self._compute_summary(logs)
-        integrity = self._verify_integrity(logs)
+        integrity = self._verify_integrity()
         inc_details = self._effective_include_details()  # CR-07
+        action_labels = self._get_action_labels()
 
-        # Store data in context for the report template
-        data = {
-            'wizard_id': self.id,
+        return {
             'date_from': str(self.date_from),
             'date_to': str(self.date_to),
             'company_name': self.env.company.name,
@@ -529,9 +552,7 @@ class AuditReportWizard(models.TransientModel):
                     self, log.create_date
                 ).strftime('%Y-%m-%d %H:%M:%S'),
                 'user': log.user_id.name or '',
-                'action_type': dict(
-                    self.env['audit.log']._fields['action_type'].selection
-                ).get(log.action_type, log.action_type),
+                'action_type': action_labels.get(log.action_type, log.action_type),
                 'model': log.model_model or '',
                 'name': log.name or '',
                 'res_id': log.res_id or 0,
@@ -544,6 +565,17 @@ class AuditReportWizard(models.TransientModel):
             'logs_truncated': len(logs) > 500,
         }
 
-        return self.env.ref(
-            'audit_security_sentinel.action_report_audit'
-        ).report_action(self, data=data)
+
+class AuditReport(models.AbstractModel):
+    _name = 'report.audit_security_sentinel.report_audit'
+    _description = 'Security Audit Report'
+
+    @api.model
+    def _get_report_values(self, docids, data=None):
+        wizards = self.env['audit.report.wizard'].browse(docids)
+        return {
+            'doc_ids': docids,
+            'doc_model': wizards._name,
+            'docs': wizards,
+            'reports': {wizard.id: wizard._get_report_data() for wizard in wizards},
+        }

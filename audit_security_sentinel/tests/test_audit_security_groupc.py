@@ -20,6 +20,9 @@ class _AuditGroupCBase(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        # The database may have rules of its own.
+        cls.env['audit.rule'].sudo().search([]).write({'active': False})
+        cls.env.flush_all()
         partner_model = cls.env['ir.model'].search(
             [('model', '=', 'res.partner')], limit=1
         )
@@ -42,20 +45,6 @@ class _AuditGroupCBase(TransactionCase):
             name='GroupC Compliance Officer',
             groups='audit_security_sentinel.group_audit_manager',
         )
-        cls._reset_rule_cache()
-
-    @classmethod
-    def _reset_rule_cache(cls):
-        hook = cls.env['base.model.audit.hook']
-        hook._audit_rules_cache.clear()
-        hook._audit_cache_timestamps.clear()
-
-    def setUp(self):
-        # The hook's rule cache is shared class-level state; reset it before
-        # each test so a previous test that cached "res.partner -> no rule"
-        # cannot leak in and silently skip auditing here (test isolation).
-        super().setUp()
-        self._reset_rule_cache()
 
     def _last_log(self, res_id, action_type):
         return self.env['audit.log'].sudo().search([
@@ -115,6 +104,20 @@ class TestSensitiveMasking(_AuditGroupCBase):
         self.assertEqual(parsed['changes']['function'],
                          {'old': '<redacted>', 'new': '<redacted>'},
                          "both old and new sensitive values must be redacted")
+
+
+    def test_password_change_leaves_a_trace(self):
+        """A password cannot be read back, so comparing it never shows a change."""
+        self.env['audit.rule'].sudo().create({
+            'model_id': self.env.ref('base.model_res_users').id,
+        })
+        self.audit_user.write({'password': 'Clave-Nueva-2026'})
+        log = self.env['audit.log'].sudo().search([
+            ('model_model', '=', 'res.users'), ('res_id', '=', self.audit_user.id),
+        ], order='id desc', limit=1)
+        self.assertEqual(json.loads(log.details or '{}').get('changes'),
+                         {'password': {'old': '<redacted>', 'new': '<redacted>'}})
+        self.assertNotIn('Clave-Nueva-2026', log.details)
 
 
 class TestRoleBasedDetailAccess(_AuditGroupCBase):

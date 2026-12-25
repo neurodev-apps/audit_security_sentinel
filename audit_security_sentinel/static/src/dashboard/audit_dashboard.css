@@ -282,6 +282,12 @@
     color: #721c24;
 }
 
+.asd-integrity-overdue,
+.asd-integrity-pending {
+    background: linear-gradient(135deg, #fff3cd 0%, #ffe8a1 100%);
+    color: #664d03;
+}
+
 .asd-integrity-pulse {
     width: 12px;
     height: 12px;
@@ -293,6 +299,11 @@
     background: var(--asd-success);
     box-shadow: 0 0 0 0 rgba(40, 167, 69, 0.5);
     animation: asd-pulse-green 2s infinite;
+}
+
+.asd-pulse-overdue,
+.asd-pulse-pending {
+    background: var(--asd-warning);
 }
 
 .asd-pulse-alert {
