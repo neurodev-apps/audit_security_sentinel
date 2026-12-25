@@ -9,8 +9,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 17.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-03-11 00:00+0000\n"
-"PO-Revision-Date: 2026-03-11 00:00+0000\n"
+"POT-Creation-Date: 2026-12-24 00:00+0000\n"
+"PO-Revision-Date: 2026-12-24 00:00+0000\n"
 "Last-Translator: NeuroDev <neurodev.odoo@gmail.com>\n"
 "Language-Team: Spanish <https://github.com/neurodev-apps>\n"
 "Language: es\n"
@@ -20,72 +20,385 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #. module: audit_security_sentinel
-#: model:ir.module.module,name:audit_security_sentinel.module_audit_security_sentinel
-msgid "Odoo 17 Security Sentinel: Anti-Fraud & Audit Log"
-msgstr "Odoo 17 Security Sentinel: Anti-Fraude y Log de Auditoria"
+#: model:ir.actions.report,print_report_name:audit_security_sentinel.action_report_audit
+msgid "'SecurityAuditReport_%s_%s' % (object.date_from, object.date_to)"
+msgstr ""
 
 #. module: audit_security_sentinel
-#: model:ir.module.module,summary:audit_security_sentinel.module_audit_security_sentinel
-msgid "Immutable SHA-256 audit logging, real-time OWL dashboard, compliance reports, role-based security & automated integrity verification"
-msgstr "Registro de auditoria inmutable SHA-256, dashboard OWL en tiempo real, informes de cumplimiento, seguridad basada en roles y verificacion de integridad automatizada"
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.report_audit
+msgid "(showing 500 of"
+msgstr "(se muestran 500 de"
 
 #. module: audit_security_sentinel
-#. -----------------------------------------------------------------------
-#. Model: audit.log
-#. -----------------------------------------------------------------------
-#: model:ir.model,name:audit_security_sentinel.model_audit_log
-msgid "Immutable Audit Log"
-msgstr "Log de Auditoria Inmutable"
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.xml:0
+#, python-format
+msgid "30 Days"
+msgstr "30 días"
 
 #. module: audit_security_sentinel
-#: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_log__user_id
-msgid "User"
-msgstr "Usuario"
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.xml:0
+#, python-format
+msgid "7 Days"
+msgstr "7 días"
 
 #. module: audit_security_sentinel
-#: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_log__name
-msgid "Resource Name"
-msgstr "Nombre del Recurso"
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.view_audit_rule_form
+msgid ""
+"<i class=\"fa fa-info-circle\"/>\n"
+"                            Select specific fields to track changes. If empty, all stored fields will be monitored."
+msgstr ""
+"<i class=\"fa fa-info-circle\"/>\n"
+"                            Elija los campos cuyos cambios se registran. Si queda vacío, se vigilan todos los campos almacenados."
 
 #. module: audit_security_sentinel
-#: model:ir.model.fields,help:audit_security_sentinel.field_audit_log__name
-msgid "Name of the affected resource"
-msgstr "Nombre del recurso afectado"
+#. odoo-python
+#: code:addons/audit_security_sentinel/models/audit_log.py:0
+#, python-format
+msgid "<p><b>⚠ Security Sentinel — Integrity Check</b></p><p>Verified <b>%(total)s</b> audit log(s).</p><p style='color:red;'><b>%(count)s tampered record(s) detected:</b> IDs %(ids)s</p><p>Investigate immediately.</p>"
+msgstr "<p><b>⚠ Security Sentinel: Verificación de integridad</b></p><p>Se verificaron <b>%(total)s</b> registro(s) de auditoría.</p><p style='color:red;'><b>%(count)s registro(s) alterado(s):</b> ID %(ids)s</p><p>Investigue de inmediato.</p>"
 
 #. module: audit_security_sentinel
-#: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_log__model_model
-msgid "Model"
-msgstr "Modelo"
+#. odoo-python
+#: code:addons/audit_security_sentinel/models/audit_log.py:0
+#, python-format
+msgid "<p><b>✓ Security Sentinel — Integrity Check</b></p><p>Verified <b>%(total)s</b> audit log(s).</p><p style='color:green;'>All records passed integrity verification.</p>"
+msgstr "<p><b>✓ Security Sentinel: Verificación de integridad</b></p><p>Se verificaron <b>%(total)s</b> registro(s) de auditoría.</p><p style='color:green;'>Todos pasaron la verificación de integridad.</p>"
 
 #. module: audit_security_sentinel
-#: model:ir.model.fields,help:audit_security_sentinel.field_audit_log__model_model
-msgid "Technical name of the model (e.g., res.partner)"
-msgstr "Nombre tecnico del modelo (ej., res.partner)"
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.report_audit
+msgid "<strong>Period:</strong><br/>"
+msgstr "<strong>Período:</strong><br/>"
 
 #. module: audit_security_sentinel
-#: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_log__res_id
-msgid "Resource ID"
-msgstr "ID del Recurso"
+#. odoo-python
+#: code:addons/audit_security_sentinel/models/res_config_settings.py:0
+#, python-format
+msgid "A new hash salt has been generated. All previously computed integrity hashes are now invalid."
+msgstr "Se generó una clave nueva. Todos los hashes de integridad calculados antes dejaron de ser válidos."
 
 #. module: audit_security_sentinel
-#: model:ir.model.fields,help:audit_security_sentinel.field_audit_log__res_id
-msgid "Database ID of the affected record"
-msgstr "ID de base de datos del registro afectado"
+#. odoo-python
+#: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0 model_terms:ir.ui.view,arch_db:audit_security_sentinel.report_audit
+#, python-format
+msgid "ALL RECORDS PASSED integrity verification"
+msgstr "TODOS LOS REGISTROS PASARON la verificación de integridad"
 
 #. module: audit_security_sentinel
-#: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_log__ip_address
-msgid "IP Address"
-msgstr "Direccion IP"
+#. odoo-python
+#: code:addons/audit_security_sentinel/models/audit_dashboard.py:0
+#, python-format
+msgid "Access denied. Audit User group required."
+msgstr "Acceso denegado. Se necesita el grupo Usuario de auditoría."
 
 #. module: audit_security_sentinel
-#: model:ir.model.fields,help:audit_security_sentinel.field_audit_log__ip_address
-msgid "IP address of the user who performed the action"
-msgstr "Direccion IP del usuario que realizo la accion"
+#. odoo-javascript
+#. odoo-python
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.xml:0 code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0 model_terms:ir.ui.view,arch_db:audit_security_sentinel.report_audit
+#, python-format
+msgid "Action"
+msgstr "Acción"
 
 #. module: audit_security_sentinel
-#: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_log__action_type
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.xml:0
+#, python-format
+msgid "Action Breakdown"
+msgstr "Acciones por tipo"
+
+#. module: audit_security_sentinel
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.view_audit_log_form
+msgid "Action Information"
+msgstr "Información de la acción"
+
+#. module: audit_security_sentinel
+#. odoo-python
+#: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0 model:ir.model.fields,field_description:audit_security_sentinel.field_audit_log__action_type model_terms:ir.ui.view,arch_db:audit_security_sentinel.report_audit model_terms:ir.ui.view,arch_db:audit_security_sentinel.view_audit_log_search
+#, python-format
 msgid "Action Type"
-msgstr "Tipo de Accion"
+msgstr "Tipo de acción"
+
+#. module: audit_security_sentinel
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.view_audit_report_wizard_form
+msgid "Action Types"
+msgstr "Tipos de acción"
+
+#. module: audit_security_sentinel
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.view_audit_rule_form
+msgid "Actions to Monitor"
+msgstr "Acciones que se vigilan"
+
+#. module: audit_security_sentinel
+#: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_rule__active model_terms:ir.ui.view,arch_db:audit_security_sentinel.view_audit_rule_search
+msgid "Active"
+msgstr "Activo"
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.xml:0
+#, python-format
+msgid "Active Rules"
+msgstr "Reglas activas"
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.xml:0
+#, python-format
+msgid "Active Users"
+msgstr "Usuarios activos"
+
+#. module: audit_security_sentinel
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.report_audit
+msgid "Activity Detail"
+msgstr "Detalle de actividad"
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.xml:0
+#, python-format
+msgid "Activity Over Time"
+msgstr "Actividad en el tiempo"
+
+#. module: audit_security_sentinel
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.report_audit
+msgid "Affected log IDs:"
+msgstr "ID de los registros afectados:"
+
+#. module: audit_security_sentinel
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.view_audit_report_wizard_form
+msgid "All models..."
+msgstr "Todos los modelos..."
+
+#. module: audit_security_sentinel
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.view_audit_report_wizard_form
+msgid "All users..."
+msgstr "Todos los usuarios..."
+
+#. module: audit_security_sentinel
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.view_audit_rule_form model_terms:ir.ui.view,arch_db:audit_security_sentinel.view_audit_rule_search
+msgid "Archived"
+msgstr "Archivado"
+
+#. module: audit_security_sentinel
+#: model:ir.model,name:audit_security_sentinel.model_base_model_audit_hook
+msgid "Audit Hook Mixin"
+msgstr "Enganche de auditoría"
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.js:0 model_terms:ir.ui.view,arch_db:audit_security_sentinel.view_audit_log_form
+#, python-format
+msgid "Audit Log"
+msgstr "Registro de auditoría"
+
+#. module: audit_security_sentinel
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.res_config_settings_view_form_audit
+msgid "Audit Log Settings"
+msgstr "Configuración de los registros de auditoría"
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#. odoo-python
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.js:0 code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0 model:ir.actions.act_window,name:audit_security_sentinel.action_audit_log model:ir.model.fields,field_description:audit_security_sentinel.field_audit_rule__log_count model:ir.ui.menu,name:audit_security_sentinel.menu_audit_logs model_terms:ir.ui.view,arch_db:audit_security_sentinel.view_audit_log_tree model_terms:ir.ui.view,arch_db:audit_security_sentinel.view_audit_rule_form
+#, python-format
+msgid "Audit Logs"
+msgstr "Registros de auditoría"
+
+#. module: audit_security_sentinel
+#. odoo-python
+#: code:addons/audit_security_sentinel/models/audit_rule.py:0
+#, python-format
+msgid "Audit Logs - %s"
+msgstr "Registros de auditoría: %s"
+
+#. module: audit_security_sentinel
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.view_audit_rule_form
+msgid "Audit Rule"
+msgstr "Regla de auditoría"
+
+#. module: audit_security_sentinel
+#: model:ir.model,name:audit_security_sentinel.model_audit_rule
+msgid "Audit Rule Configuration"
+msgstr "Configuración de regla de auditoría"
+
+#. module: audit_security_sentinel
+#. odoo-python
+#: code:addons/audit_security_sentinel/models/audit_rule.py:0
+#, python-format
+msgid "Audit Rule for %s"
+msgstr "Regla de auditoría para %s"
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.js:0 model:ir.actions.act_window,name:audit_security_sentinel.action_audit_rule model:ir.ui.menu,name:audit_security_sentinel.menu_audit_rules model_terms:ir.ui.view,arch_db:audit_security_sentinel.view_audit_rule_tree
+#, python-format
+msgid "Audit Rules"
+msgstr "Reglas de auditoría"
+
+#. module: audit_security_sentinel
+#: model:res.groups,name:audit_security_sentinel.group_audit_user
+msgid "Audit User"
+msgstr "Usuario de auditoría"
+
+#. module: audit_security_sentinel
+#: model_terms:ir.actions.act_window,help:audit_security_sentinel.action_audit_log
+msgid "Audit logs are automatically created when monitored actions are performed."
+msgstr "Los registros de auditoría se crean solos cuando ocurre una acción vigilada."
+
+#. module: audit_security_sentinel
+#. odoo-python
+#: code:addons/audit_security_sentinel/models/audit_log.py:0
+#, python-format
+msgid "Audit logs cannot be deleted. They are immutable for security purposes."
+msgstr "Los registros de auditoría no se pueden eliminar. Son inmutables por seguridad."
+
+#. module: audit_security_sentinel
+#. odoo-python
+#: code:addons/audit_security_sentinel/models/audit_log.py:0
+#, python-format
+msgid "Audit logs cannot be duplicated. Each entry is unique and immutable."
+msgstr "Los registros de auditoría no se pueden duplicar. Cada uno es único e inmutable."
+
+#. module: audit_security_sentinel
+#. odoo-python
+#: code:addons/audit_security_sentinel/models/audit_log.py:0
+#, python-format
+msgid "Audit logs cannot be modified. They are immutable for security purposes."
+msgstr "Los registros de auditoría no se pueden modificar. Son inmutables por seguridad."
+
+#. module: audit_security_sentinel
+#: model:ir.model.fields,help:audit_security_sentinel.field_res_config_settings__audit_dashboard_refresh
+msgid "Auto-refresh interval in seconds for the real-time audit dashboard."
+msgstr "Intervalo, en segundos, con que se actualiza solo el panel de auditoría en tiempo real."
+
+#. module: audit_security_sentinel
+#: model:ir.model,name:audit_security_sentinel.model_base
+msgid "Base"
+msgstr "Base"
+
+#. module: audit_security_sentinel
+#. odoo-python
+#: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0 model_terms:ir.ui.view,arch_db:audit_security_sentinel.report_audit
+#, python-format
+msgid "Breakdown by Action Type"
+msgstr "Desglose por tipo de acción"
+
+#. module: audit_security_sentinel
+#. odoo-python
+#: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0 model_terms:ir.ui.view,arch_db:audit_security_sentinel.report_audit
+#, python-format
+msgid "Breakdown by Model"
+msgstr "Desglose por modelo"
+
+#. module: audit_security_sentinel
+#. odoo-python
+#: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0 model_terms:ir.ui.view,arch_db:audit_security_sentinel.report_audit
+#, python-format
+msgid "Breakdown by User"
+msgstr "Desglose por usuario"
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.js:0
+#, python-format
+msgid "CREATE"
+msgstr "CREACIÓN"
+
+#. module: audit_security_sentinel
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.view_audit_report_wizard_form
+msgid "Cancel"
+msgstr "Cancelar"
+
+#. module: audit_security_sentinel
+#. odoo-python
+#: code:addons/audit_security_sentinel/models/audit_rule.py:0
+#, python-format
+msgid "Cannot create audit rules for system, transient or audit models (%s)."
+msgstr "No se pueden crear reglas de auditoría para modelos de sistema, transitorios o de la propia auditoría (%s)."
+
+#. module: audit_security_sentinel
+#: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_log__details model_terms:ir.ui.view,arch_db:audit_security_sentinel.view_audit_log_form
+msgid "Change Details"
+msgstr "Detalle de cambios"
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.xml:0
+#, python-format
+msgid "Close"
+msgstr "Cerrar"
+
+#. module: audit_security_sentinel
+#: model:ir.model.fields,help:audit_security_sentinel.field_res_config_settings__audit_sensitive_field_patterns
+msgid "Comma-separated extra substrings that flag a field name as sensitive. Matching values are stored as <redacted> in the audit log, dashboard and reports. These add to the built-in list (password, token, secret, api_key, private_key, iban, card, account_number, ...)."
+msgstr "Textos adicionales, separados por comas, que marcan un campo como sensible por su nombre. Sus valores se guardan como <redacted> en el registro de auditoría, el panel y los informes. Se suman a la lista incluida (password, token, secret, api_key, private_key, iban, card, account_number, ...)."
+
+#. module: audit_security_sentinel
+#: model:ir.model.fields,help:audit_security_sentinel.field_res_config_settings__audit_trusted_proxies
+msgid "Comma-separated list of proxy IPs allowed to set the client IP via X-Forwarded-For / X-Real-IP headers. Leave empty to record only the direct connection IP (recommended unless Odoo runs behind a proxy)."
+msgstr "Direcciones IP de los proxies, separadas por comas, que pueden indicar la IP del cliente con los encabezados X-Forwarded-For / X-Real-IP. Déjelo vacío para registrar solo la IP de la conexión directa (recomendado, salvo que Odoo esté detrás de un proxy)."
+
+#. module: audit_security_sentinel
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.res_config_settings_view_form_audit
+msgid "Comma-separated proxy IPs allowed to set the client IP via X-Forwarded-For / X-Real-IP. Empty = record only the direct connection IP."
+msgstr "IP de los proxies, separadas por comas, que pueden indicar la IP del cliente con X-Forwarded-For / X-Real-IP. Vacío = se registra solo la IP de la conexión directa."
+
+#. module: audit_security_sentinel
+#: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_log__company_id model_terms:ir.ui.view,arch_db:audit_security_sentinel.view_audit_log_search
+msgid "Company"
+msgstr "Empresa"
+
+#. module: audit_security_sentinel
+#: model:ir.model.fields,help:audit_security_sentinel.field_audit_log__company_id
+msgid "Company context in which the action was performed."
+msgstr "Empresa en la que se realizó la acción."
+
+#. module: audit_security_sentinel
+#: model:res.groups,name:audit_security_sentinel.group_audit_manager
+msgid "Compliance Officer"
+msgstr "Oficial de cumplimiento"
+
+#. module: audit_security_sentinel
+#: model:ir.actions.act_window,name:audit_security_sentinel.action_audit_report_wizard model:ir.ui.menu,name:audit_security_sentinel.menu_audit_report_wizard model_terms:ir.ui.view,arch_db:audit_security_sentinel.view_audit_report_wizard_form
+msgid "Compliance Report"
+msgstr "Informe de cumplimiento"
+
+#. module: audit_security_sentinel
+#: model:ir.model,name:audit_security_sentinel.model_audit_report_wizard
+msgid "Compliance Report Wizard"
+msgstr "Asistente de informe de cumplimiento"
+
+#. module: audit_security_sentinel
+#: model:ir.model,name:audit_security_sentinel.model_res_config_settings
+msgid "Config Settings"
+msgstr "Ajustes de configuración"
+
+#. module: audit_security_sentinel
+#: model:ir.ui.menu,name:audit_security_sentinel.menu_audit_config
+msgid "Configuration"
+msgstr "Configuración"
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.xml:0
+#, python-format
+msgid "Configure Rules"
+msgstr "Configurar reglas"
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.xml:0
+#, python-format
+msgid "Configure audit rules to start monitoring your system."
+msgstr "Configure las reglas de auditoría para empezar a vigilar su sistema."
+
+#. module: audit_security_sentinel
+#. odoo-python
+#: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0 code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0 code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0 model_terms:ir.ui.view,arch_db:audit_security_sentinel.report_audit
+#, python-format
+msgid "Count"
+msgstr "Cantidad"
 
 #. module: audit_security_sentinel
 #: model:ir.model.fields.selection,name:audit_security_sentinel.selection__audit_log__action_type__create
@@ -93,9 +406,122 @@ msgid "Create"
 msgstr "Crear"
 
 #. module: audit_security_sentinel
-#: model:ir.model.fields.selection,name:audit_security_sentinel.selection__audit_log__action_type__write
-msgid "Write"
-msgstr "Modificar"
+#: model_terms:ir.actions.act_window,help:audit_security_sentinel.action_audit_rule
+msgid "Create your first audit rule"
+msgstr "Cree su primera regla de auditoría"
+
+#. module: audit_security_sentinel
+#: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_log__create_uid model:ir.model.fields,field_description:audit_security_sentinel.field_audit_report_wizard__create_uid model:ir.model.fields,field_description:audit_security_sentinel.field_audit_rule__create_uid
+msgid "Created by"
+msgstr "Creado por"
+
+#. module: audit_security_sentinel
+#: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_log__create_date model:ir.model.fields,field_description:audit_security_sentinel.field_audit_report_wizard__create_date model:ir.model.fields,field_description:audit_security_sentinel.field_audit_rule__create_date
+msgid "Created on"
+msgstr "Creado el"
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.js:0 code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.xml:0 model_terms:ir.ui.view,arch_db:audit_security_sentinel.view_audit_log_search model_terms:ir.ui.view,arch_db:audit_security_sentinel.view_audit_report_wizard_form
+#, python-format
+msgid "Creates"
+msgstr "Creaciones"
+
+#. module: audit_security_sentinel
+#: model:ir.model.fields,field_description:audit_security_sentinel.field_res_config_settings__audit_hash_salt_display
+msgid "Current HMAC Key"
+msgstr "Clave HMAC actual"
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.xml:0
+#, python-format
+msgid "Custom"
+msgstr "Personalizado"
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.js:0
+#, python-format
+msgid "DELETE"
+msgstr "ELIMINACIÓN"
+
+#. module: audit_security_sentinel
+#: model:ir.ui.menu,name:audit_security_sentinel.menu_audit_dashboard
+msgid "Dashboard"
+msgstr "Panel"
+
+#. module: audit_security_sentinel
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.res_config_settings_view_form_audit
+msgid "Dashboard Refresh"
+msgstr "Actualización del panel"
+
+#. module: audit_security_sentinel
+#: model:ir.model.fields,field_description:audit_security_sentinel.field_res_config_settings__audit_dashboard_refresh
+msgid "Dashboard Refresh Interval (s)"
+msgstr "Intervalo de actualización del panel (s)"
+
+#. module: audit_security_sentinel
+#: model:ir.model.fields,help:audit_security_sentinel.field_audit_log__res_id
+msgid "Database ID of the affected record"
+msgstr "ID de base de datos del registro afectado"
+
+#. module: audit_security_sentinel
+#. odoo-python
+#: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0 model_terms:ir.ui.view,arch_db:audit_security_sentinel.report_audit model_terms:ir.ui.view,arch_db:audit_security_sentinel.view_audit_log_form model_terms:ir.ui.view,arch_db:audit_security_sentinel.view_audit_log_search model_terms:ir.ui.view,arch_db:audit_security_sentinel.view_audit_log_tree
+#, python-format
+msgid "Date"
+msgstr "Fecha"
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.xml:0
+#, python-format
+msgid "Date / Time"
+msgstr "Fecha y hora"
+
+#. module: audit_security_sentinel
+#: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_report_wizard__date_from
+msgid "Date From"
+msgstr "Fecha desde"
+
+#. module: audit_security_sentinel
+#. odoo-python
+#: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0
+#, python-format
+msgid "Date From must be earlier than or equal to Date To."
+msgstr "La fecha inicial debe ser anterior o igual a la fecha final."
+
+#. module: audit_security_sentinel
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.view_audit_report_wizard_form
+msgid "Date Range"
+msgstr "Rango de fechas"
+
+#. module: audit_security_sentinel
+#. odoo-python
+#: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0
+#, python-format
+msgid "Date Range:"
+msgstr "Rango de fechas:"
+
+#. module: audit_security_sentinel
+#: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_report_wizard__date_to
+msgid "Date To"
+msgstr "Fecha hasta"
+
+#. module: audit_security_sentinel
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.res_config_settings_view_form_audit
+msgid "Define how many days audit log records are kept (0 keeps everything). The purge only runs once its scheduled action, which ships disabled, is turned on."
+msgstr "Defina cuántos días se conservan los registros de auditoría (0 los conserva todos). La eliminación solo ocurre si se activa su acción programada, que viene desactivada."
+
+#. module: audit_security_sentinel
+#: model_terms:ir.actions.act_window,help:audit_security_sentinel.action_audit_rule
+msgid ""
+"Define which models should be monitored for create, update, and delete operations.\n"
+"                All changes will be recorded in the immutable audit log."
+msgstr ""
+"Defina en qué modelos se vigila la creación, modificación y eliminación de registros.\n"
+"                Cada cambio queda guardado en el registro de auditoría inmutable."
 
 #. module: audit_security_sentinel
 #: model:ir.model.fields.selection,name:audit_security_sentinel.selection__audit_log__action_type__unlink
@@ -103,729 +529,115 @@ msgid "Delete"
 msgstr "Eliminar"
 
 #. module: audit_security_sentinel
-#: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_log__details
-msgid "Change Details"
-msgstr "Detalle de Cambios"
-
-#. module: audit_security_sentinel
-#: model:ir.model.fields,help:audit_security_sentinel.field_audit_log__details
-msgid "JSON containing old and new values"
-msgstr "JSON con valores anteriores y nuevos"
-
-#. module: audit_security_sentinel
-#: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_log__hash
-msgid "Integrity Hash"
-msgstr "Hash de Integridad"
-
-#. module: audit_security_sentinel
-#: model:ir.model.fields,help:audit_security_sentinel.field_audit_log__hash
-msgid "SHA-256 hash for integrity verification"
-msgstr "Hash SHA-256 para verificacion de integridad"
-
-#. module: audit_security_sentinel
-#. -----------------------------------------------------------------------
-#. Model: audit.rule
-#. -----------------------------------------------------------------------
-#: model:ir.model,name:audit_security_sentinel.model_audit_rule
-msgid "Audit Rule Configuration"
-msgstr "Configuracion de Regla de Auditoria"
-
-#. module: audit_security_sentinel
-#: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_rule__name
-msgid "Rule Name"
-msgstr "Nombre de Regla"
-
-#. module: audit_security_sentinel
-#: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_rule__model_id
-msgid "Model to Monitor"
-msgstr "Modelo a Monitorear"
-
-#. module: audit_security_sentinel
-#: model:ir.model.fields,help:audit_security_sentinel.field_audit_rule__model_id
-msgid "Select the model you want to audit. System and transient models are excluded."
-msgstr "Seleccione el modelo que desea auditar. Los modelos de sistema y transitorios estan excluidos."
-
-#. module: audit_security_sentinel
-#: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_rule__active
-msgid "Active"
-msgstr "Activo"
-
-#. module: audit_security_sentinel
-#: model:ir.model.fields,help:audit_security_sentinel.field_audit_rule__active
-msgid "If unchecked, this rule will not be applied."
-msgstr "Si esta desmarcado, esta regla no se aplicara."
-
-#. module: audit_security_sentinel
-#: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_rule__log_create
-msgid "Log Creations"
-msgstr "Registrar Creaciones"
-
-#. module: audit_security_sentinel
-#: model:ir.model.fields,help:audit_security_sentinel.field_audit_rule__log_create
-msgid "Log when new records are created."
-msgstr "Registrar cuando se crean nuevos registros."
-
-#. module: audit_security_sentinel
-#: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_rule__log_write
-msgid "Log Updates"
-msgstr "Registrar Modificaciones"
-
-#. module: audit_security_sentinel
-#: model:ir.model.fields,help:audit_security_sentinel.field_audit_rule__log_write
-msgid "Log when records are modified."
-msgstr "Registrar cuando se modifican registros."
-
-#. module: audit_security_sentinel
-#: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_rule__log_unlink
-msgid "Log Deletions"
-msgstr "Registrar Eliminaciones"
-
-#. module: audit_security_sentinel
-#: model:ir.model.fields,help:audit_security_sentinel.field_audit_rule__log_unlink
-msgid "Log when records are deleted."
-msgstr "Registrar cuando se eliminan registros."
-
-#. module: audit_security_sentinel
-#: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_rule__log_field_ids
-msgid "Fields to Monitor"
-msgstr "Campos a Monitorear"
-
-#. module: audit_security_sentinel
-#: model:ir.model.fields,help:audit_security_sentinel.field_audit_rule__log_field_ids
-msgid "Select specific fields to monitor. Leave empty to monitor all stored fields."
-msgstr "Seleccione campos especificos a monitorear. Deje vacio para monitorear todos los campos almacenados."
-
-#. module: audit_security_sentinel
-#. -----------------------------------------------------------------------
-#. Model: res.config.settings
-#. -----------------------------------------------------------------------
-#: model:ir.model.fields,field_description:audit_security_sentinel.field_res_config_settings__audit_retention_days
-msgid "Log Retention (Days)"
-msgstr "Retencion de Logs (Dias)"
-
-#. module: audit_security_sentinel
-#: model:ir.model.fields,help:audit_security_sentinel.field_res_config_settings__audit_retention_days
-msgid "Number of days to keep audit log records. Logs older than this will be purged by the retention cron."
-msgstr "Numero de dias para conservar registros de auditoria. Los logs mas antiguos seran eliminados por el cron de retencion."
-
-#. module: audit_security_sentinel
-#: model:ir.model.fields,field_description:audit_security_sentinel.field_res_config_settings__audit_hash_salt_display
-msgid "Current Hash Salt"
-msgstr "Salt de Hash Actual"
-
-#. module: audit_security_sentinel
-#: model:ir.model.fields,help:audit_security_sentinel.field_res_config_settings__audit_hash_salt_display
-msgid "First 8 characters of the active hash salt, shown for verification purposes. The full salt is never exposed."
-msgstr "Primeros 8 caracteres del salt activo, mostrados con fines de verificacion. El salt completo nunca se expone."
-
-#. module: audit_security_sentinel
-#: model:ir.model.fields,field_description:audit_security_sentinel.field_res_config_settings__audit_dashboard_refresh
-msgid "Dashboard Refresh Interval (s)"
-msgstr "Intervalo de Actualizacion del Dashboard (s)"
-
-#. module: audit_security_sentinel
-#: model:ir.model.fields,help:audit_security_sentinel.field_res_config_settings__audit_dashboard_refresh
-msgid "Auto-refresh interval in seconds for the real-time audit dashboard."
-msgstr "Intervalo de actualizacion automatica en segundos para el dashboard de auditoria en tiempo real."
-
-#. module: audit_security_sentinel
-#. -----------------------------------------------------------------------
-#. Model: base.model.audit.hook
-#. -----------------------------------------------------------------------
-#: model:ir.model,name:audit_security_sentinel.model_base_model_audit_hook
-msgid "Audit Hook Mixin"
-msgstr "Mixin de Hook de Auditoria"
-
-#. module: audit_security_sentinel
-#. -----------------------------------------------------------------------
-#. Python code strings (from _() calls)
-#. -----------------------------------------------------------------------
-#: code:addons/audit_security_sentinel/models/audit_log.py:0
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.js:0 code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.xml:0 model_terms:ir.ui.view,arch_db:audit_security_sentinel.view_audit_log_search model_terms:ir.ui.view,arch_db:audit_security_sentinel.view_audit_report_wizard_form
 #, python-format
-msgid "Audit logs cannot be deleted. They are immutable for security purposes."
-msgstr "Los logs de auditoria no se pueden eliminar. Son inmutables por razones de seguridad."
-
-#. module: audit_security_sentinel
-#: code:addons/audit_security_sentinel/models/audit_log.py:0
-#, python-format
-msgid "Audit logs cannot be modified. They are immutable for security purposes."
-msgstr "Los logs de auditoria no se pueden modificar. Son inmutables por razones de seguridad."
-
-#. module: audit_security_sentinel
-#: code:addons/audit_security_sentinel/models/audit_rule.py:0
-#, python-format
-msgid "Audit Rule for %s"
-msgstr "Regla de Auditoria para %s"
-
-#. module: audit_security_sentinel
-#: code:addons/audit_security_sentinel/models/audit_rule.py:0
-#, python-format
-msgid "New Audit Rule"
-msgstr "Nueva Regla de Auditoria"
-
-#. module: audit_security_sentinel
-#: code:addons/audit_security_sentinel/models/audit_rule.py:0
-#, python-format
-msgid "Cannot create audit rules for the audit system itself."
-msgstr "No se pueden crear reglas de auditoria para el propio sistema de auditoria."
-
-#. module: audit_security_sentinel
-#: code:addons/audit_security_sentinel/models/audit_log.py:0
-#, python-format
-msgid "<p><b>⚠ Security Sentinel — Integrity Check</b></p><p>Verified <b>%(total)s</b> logs from the last 7 days.</p><p style='color:red;'><b>%(count)s tampered record(s) detected:</b> IDs %(ids)s</p><p>Investigate immediately.</p>"
-msgstr "<p><b>⚠ Security Sentinel — Verificacion de Integridad</b></p><p>Se verificaron <b>%(total)s</b> logs de los ultimos 7 dias.</p><p style='color:red;'><b>%(count)s registro(s) alterado(s) detectado(s):</b> IDs %(ids)s</p><p>Investigue inmediatamente.</p>"
-
-#. module: audit_security_sentinel
-#: code:addons/audit_security_sentinel/models/audit_log.py:0
-#, python-format
-msgid "<p><b>✓ Security Sentinel — Integrity Check</b></p><p>Verified <b>%(total)s</b> logs from the last 7 days.</p><p style='color:green;'>All records passed integrity verification.</p>"
-msgstr "<p><b>✓ Security Sentinel — Verificacion de Integridad</b></p><p>Se verificaron <b>%(total)s</b> logs de los ultimos 7 dias.</p><p style='color:green;'>Todos los registros pasaron la verificacion de integridad.</p>"
-
-#. module: audit_security_sentinel
-#: code:addons/audit_security_sentinel/models/audit_log.py:0
-#, python-format
-msgid "Security Sentinel: Integrity Report"
-msgstr "Security Sentinel: Informe de Integridad"
-
-#. module: audit_security_sentinel
-#: code:addons/audit_security_sentinel/models/audit_dashboard.py:0
-#, python-format
-msgid "Never"
-msgstr "Nunca"
-
-#. module: audit_security_sentinel
-#: code:addons/audit_security_sentinel/models/res_config_settings.py:0
-#, python-format
-msgid "Not configured"
-msgstr "No configurado"
-
-#. module: audit_security_sentinel
-#: code:addons/audit_security_sentinel/models/res_config_settings.py:0
-#, python-format
-msgid "Salt Regenerated"
-msgstr "Salt Regenerado"
-
-#. module: audit_security_sentinel
-#: code:addons/audit_security_sentinel/models/res_config_settings.py:0
-#, python-format
-msgid "A new hash salt has been generated. All previously computed integrity hashes are now invalid."
-msgstr "Se ha generado un nuevo salt de hash. Todos los hashes de integridad calculados anteriormente ahora son invalidos."
-
-#. module: audit_security_sentinel
-#. -----------------------------------------------------------------------
-#. SQL Constraints
-#. -----------------------------------------------------------------------
-#: model:ir.model.constraint,message:audit_security_sentinel.constraint_audit_rule_unique_active_model
-msgid "Only one active audit rule per model is allowed!"
-msgstr "Solo se permite una regla de auditoria activa por modelo!"
-
-#. module: audit_security_sentinel
-#. -----------------------------------------------------------------------
-#. Security groups & categories
-#. -----------------------------------------------------------------------
-#: model:ir.module.category,name:audit_security_sentinel.module_category_security_sentinel
-msgid "Security Sentinel"
-msgstr "Security Sentinel"
-
-#. module: audit_security_sentinel
-#: model:res.groups,name:audit_security_sentinel.group_audit_user
-msgid "Audit User"
-msgstr "Usuario de Auditoria"
-
-#. module: audit_security_sentinel
-#: model:res.groups,comment:audit_security_sentinel.group_audit_user
-msgid "Read-only access to audit logs and the security dashboard."
-msgstr "Acceso de solo lectura a los logs de auditoria y al dashboard de seguridad."
-
-#. module: audit_security_sentinel
-#: model:res.groups,name:audit_security_sentinel.group_audit_manager
-msgid "Compliance Officer"
-msgstr "Oficial de Cumplimiento"
-
-#. module: audit_security_sentinel
-#: model:res.groups,comment:audit_security_sentinel.group_audit_manager
-msgid "Full access: configure audit rules, view all logs and dashboard."
-msgstr "Acceso completo: configurar reglas de auditoria, ver todos los logs y el dashboard."
-
-#. module: audit_security_sentinel
-#. -----------------------------------------------------------------------
-#. Cron jobs
-#. -----------------------------------------------------------------------
-#: model:ir.cron,name:audit_security_sentinel.ir_cron_verify_integrity
-msgid "Security Sentinel: Verify Log Integrity"
-msgstr "Security Sentinel: Verificar Integridad de Logs"
-
-#. module: audit_security_sentinel
-#: model:ir.cron,name:audit_security_sentinel.ir_cron_cleanup_old_logs
-msgid "Security Sentinel: Cleanup Old Audit Logs"
-msgstr "Security Sentinel: Limpieza de Logs Antiguos"
-
-#. module: audit_security_sentinel
-#. -----------------------------------------------------------------------
-#. Menu items
-#. -----------------------------------------------------------------------
-#: model:ir.ui.menu,name:audit_security_sentinel.menu_audit_security_root
-msgid "Security Sentinel"
-msgstr "Security Sentinel"
-
-#. module: audit_security_sentinel
-#: model:ir.ui.menu,name:audit_security_sentinel.menu_audit_dashboard
-msgid "Dashboard"
-msgstr "Dashboard"
-
-#. module: audit_security_sentinel
-#: model:ir.ui.menu,name:audit_security_sentinel.menu_audit_logs
-msgid "Audit Logs"
-msgstr "Logs de Auditoria"
-
-#. module: audit_security_sentinel
-#: model:ir.ui.menu,name:audit_security_sentinel.menu_audit_config
-msgid "Configuration"
-msgstr "Configuracion"
-
-#. module: audit_security_sentinel
-#: model:ir.ui.menu,name:audit_security_sentinel.menu_audit_rules
-msgid "Audit Rules"
-msgstr "Reglas de Auditoria"
-
-#. module: audit_security_sentinel
-#. -----------------------------------------------------------------------
-#. Action window names
-#. -----------------------------------------------------------------------
-#: model:ir.actions.act_window,name:audit_security_sentinel.action_audit_log
-msgid "Audit Logs"
-msgstr "Logs de Auditoria"
-
-#. module: audit_security_sentinel
-#: model:ir.actions.act_window,name:audit_security_sentinel.action_audit_rule
-msgid "Audit Rules"
-msgstr "Reglas de Auditoria"
-
-#. module: audit_security_sentinel
-#: model:ir.actions.client,name:audit_security_sentinel.action_audit_dashboard
-msgid "Security Dashboard"
-msgstr "Dashboard de Seguridad"
-
-#. module: audit_security_sentinel
-#. -----------------------------------------------------------------------
-#. View strings (from XML)
-#. -----------------------------------------------------------------------
-#: model:ir.ui.view,arch_db:audit_security_sentinel.view_audit_log_tree
-msgid "Date"
-msgstr "Fecha"
-
-#. module: audit_security_sentinel
-#: model:ir.ui.view,arch_db:audit_security_sentinel.view_audit_log_search
-msgid "Creates"
-msgstr "Creaciones"
-
-#. module: audit_security_sentinel
-#: model:ir.ui.view,arch_db:audit_security_sentinel.view_audit_log_search
-msgid "Updates"
-msgstr "Modificaciones"
-
-#. module: audit_security_sentinel
-#: model:ir.ui.view,arch_db:audit_security_sentinel.view_audit_log_search
 msgid "Deletes"
 msgstr "Eliminaciones"
 
 #. module: audit_security_sentinel
-#: model:ir.ui.view,arch_db:audit_security_sentinel.view_audit_log_form
-msgid "Action Information"
-msgstr "Informacion de la Accion"
+#. odoo-python
+#: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0 model_terms:ir.ui.view,arch_db:audit_security_sentinel.report_audit
+#, python-format
+msgid "Details"
+msgstr "Detalles"
 
 #. module: audit_security_sentinel
-#: model:ir.ui.view,arch_db:audit_security_sentinel.view_audit_log_form
-msgid "Resource Information"
-msgstr "Informacion del Recurso"
+#: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_log__display_name model:ir.model.fields,field_description:audit_security_sentinel.field_audit_report_wizard__display_name model:ir.model.fields,field_description:audit_security_sentinel.field_audit_rule__display_name
+msgid "Display Name"
+msgstr "Nombre mostrado"
 
 #. module: audit_security_sentinel
-#: model:ir.ui.view,arch_db:audit_security_sentinel.view_audit_log_form
-msgid "Change Details"
-msgstr "Detalle de Cambios"
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.js:0 code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.js:0
+#, python-format
+msgid "Events"
+msgstr "Eventos"
 
 #. module: audit_security_sentinel
-#: model:ir.actions.act_window,help:audit_security_sentinel.action_audit_log
-msgid "No audit logs found"
-msgstr "No se encontraron logs de auditoria"
+#. odoo-python
+#: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0
+#, python-format
+msgid "Every record of the period, listed or not: its signature and its place in the chain."
+msgstr "Todos los registros del período, estén o no en la lista: su firma y su lugar en la cadena."
 
 #. module: audit_security_sentinel
-#: model:ir.actions.act_window,help:audit_security_sentinel.action_audit_log
-msgid "Audit logs are automatically created when monitored actions are performed."
-msgstr "Los logs de auditoria se crean automaticamente cuando se realizan acciones monitoreadas."
+#: model:ir.model.fields.selection,name:audit_security_sentinel.selection__audit_report_wizard__export_format__xlsx
+msgid "Excel Export"
+msgstr "Exportación Excel"
 
 #. module: audit_security_sentinel
-#: model:ir.actions.act_window,help:audit_security_sentinel.action_audit_rule
-msgid "Create your first audit rule"
-msgstr "Cree su primera regla de auditoria"
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.report_audit
+msgid "Executive Summary"
+msgstr "Resumen ejecutivo"
 
 #. module: audit_security_sentinel
-#: model:ir.actions.act_window,help:audit_security_sentinel.action_audit_rule
-msgid "Define which models should be monitored for create, update, and delete operations. All changes will be recorded in the immutable audit log."
-msgstr "Defina que modelos deben ser monitoreados para operaciones de creacion, modificacion y eliminacion. Todos los cambios se registraran en el log de auditoria inmutable."
-
-#. module: audit_security_sentinel
-#: model:ir.ui.view,arch_db:audit_security_sentinel.view_audit_rule_form
-msgid "Model Configuration"
-msgstr "Configuracion del Modelo"
-
-#. module: audit_security_sentinel
-#: model:ir.ui.view,arch_db:audit_security_sentinel.view_audit_rule_form
-msgid "Actions to Monitor"
-msgstr "Acciones a Monitorear"
-
-#. module: audit_security_sentinel
-#: model:ir.ui.view,arch_db:audit_security_sentinel.view_audit_rule_form
-msgid "Fields to Monitor (for Updates)"
-msgstr "Campos a Monitorear (para Modificaciones)"
-
-#. module: audit_security_sentinel
-#: model:ir.ui.view,arch_db:audit_security_sentinel.view_audit_rule_form
-msgid "Leave empty to monitor all fields..."
-msgstr "Deje vacio para monitorear todos los campos..."
-
-#. module: audit_security_sentinel
-#: model:ir.ui.view,arch_db:audit_security_sentinel.view_audit_rule_form
-msgid "Select specific fields to track changes. If empty, all stored fields will be monitored."
-msgstr "Seleccione campos especificos para rastrear cambios. Si esta vacio, se monitorearan todos los campos almacenados."
-
-#. module: audit_security_sentinel
-#: model:ir.ui.view,arch_db:audit_security_sentinel.view_audit_rule_form
-msgid "View Logs"
-msgstr "Ver Logs"
-
-#. module: audit_security_sentinel
-#: model:ir.ui.view,arch_db:audit_security_sentinel.view_audit_rule_form
-msgid "Archived"
-msgstr "Archivado"
-
-#. module: audit_security_sentinel
-#: model:ir.ui.view,arch_db:audit_security_sentinel.view_audit_rule_search
-msgid "Active"
-msgstr "Activo"
-
-#. module: audit_security_sentinel
-#: model:ir.ui.view,arch_db:audit_security_sentinel.view_audit_rule_search
-msgid "Archived"
-msgstr "Archivado"
-
-#. module: audit_security_sentinel
-#: model:ir.ui.view,arch_db:audit_security_sentinel.view_audit_rule_search
-msgid "Log Creates"
-msgstr "Registrar Creaciones"
-
-#. module: audit_security_sentinel
-#: model:ir.ui.view,arch_db:audit_security_sentinel.view_audit_rule_search
-msgid "Log Updates"
-msgstr "Registrar Modificaciones"
-
-#. module: audit_security_sentinel
-#: model:ir.ui.view,arch_db:audit_security_sentinel.view_audit_rule_search
-msgid "Log Deletes"
-msgstr "Registrar Eliminaciones"
-
-#. module: audit_security_sentinel
-#: model:ir.ui.view,arch_db:audit_security_sentinel.view_audit_log_search
-msgid "Search Audit Logs"
-msgstr "Buscar Logs de Auditoria"
-
-#. module: audit_security_sentinel
-#: model:ir.ui.view,arch_db:audit_security_sentinel.view_audit_rule_search
-msgid "Search Audit Rules"
-msgstr "Buscar Reglas de Auditoria"
-
-#. module: audit_security_sentinel
-#. -----------------------------------------------------------------------
-#. Settings view strings
-#. -----------------------------------------------------------------------
-#: model:ir.ui.view,arch_db:audit_security_sentinel.res_config_settings_view_form_audit
-msgid "Audit Log Settings"
-msgstr "Configuracion de Logs de Auditoria"
-
-#. module: audit_security_sentinel
-#: model:ir.ui.view,arch_db:audit_security_sentinel.res_config_settings_view_form_audit
-msgid "Log Retention"
-msgstr "Retencion de Logs"
-
-#. module: audit_security_sentinel
-#: model:ir.ui.view,arch_db:audit_security_sentinel.res_config_settings_view_form_audit
-msgid "Define how many days audit log records are kept before automatic purge."
-msgstr "Defina cuantos dias se conservan los registros de auditoria antes de la purga automatica."
-
-#. module: audit_security_sentinel
-#: model:ir.ui.view,arch_db:audit_security_sentinel.res_config_settings_view_form_audit
-msgid "Dashboard Refresh"
-msgstr "Actualizacion del Dashboard"
-
-#. module: audit_security_sentinel
-#: model:ir.ui.view,arch_db:audit_security_sentinel.res_config_settings_view_form_audit
-msgid "How often (in seconds) the real-time dashboard auto-refreshes its data."
-msgstr "Con que frecuencia (en segundos) el dashboard en tiempo real actualiza sus datos automaticamente."
-
-#. module: audit_security_sentinel
-#: model:ir.ui.view,arch_db:audit_security_sentinel.res_config_settings_view_form_audit
-msgid "Integrity & Cryptography"
-msgstr "Integridad y Criptografia"
-
-#. module: audit_security_sentinel
-#: model:ir.ui.view,arch_db:audit_security_sentinel.res_config_settings_view_form_audit
-msgid "Hash Salt Verification"
-msgstr "Verificacion del Salt de Hash"
-
-#. module: audit_security_sentinel
-#: model:ir.ui.view,arch_db:audit_security_sentinel.res_config_settings_view_form_audit
-msgid "Preview of the active cryptographic salt used for SHA-256 integrity hashes. The full salt is never displayed."
-msgstr "Vista previa del salt criptografico activo utilizado para los hashes de integridad SHA-256. El salt completo nunca se muestra."
-
-#. module: audit_security_sentinel
-#: model:ir.ui.view,arch_db:audit_security_sentinel.res_config_settings_view_form_audit
-msgid "Regenerate Salt"
-msgstr "Regenerar Salt"
-
-#. module: audit_security_sentinel
-#: model:ir.ui.view,arch_db:audit_security_sentinel.res_config_settings_view_form_audit
-msgid "This will invalidate ALL existing integrity hashes. Proceed?"
-msgstr "Esto invalidara TODOS los hashes de integridad existentes. Desea continuar?"
-
-#. module: audit_security_sentinel
-#. -----------------------------------------------------------------------
-#. OWL Dashboard template strings
-#. -----------------------------------------------------------------------
-#: static/src/dashboard/audit_dashboard.xml:0
-msgid "Security Sentinel Dashboard"
-msgstr "Dashboard de Security Sentinel"
-
-#. module: audit_security_sentinel
-#: static/src/dashboard/audit_dashboard.xml:0
-msgid "Refresh"
-msgstr "Actualizar"
-
-#. module: audit_security_sentinel
-#: static/src/dashboard/audit_dashboard.xml:0
-msgid "Loading dashboard data..."
-msgstr "Cargando datos del dashboard..."
-
-#. module: audit_security_sentinel
-#: static/src/dashboard/audit_dashboard.xml:0
-msgid "Total Logs Today"
-msgstr "Total de Logs Hoy"
-
-#. module: audit_security_sentinel
-#: static/src/dashboard/audit_dashboard.xml:0
-msgid "Active Users Today"
-msgstr "Usuarios Activos Hoy"
-
-#. module: audit_security_sentinel
-#: static/src/dashboard/audit_dashboard.xml:0
-msgid "Creates Today"
-msgstr "Creaciones Hoy"
-
-#. module: audit_security_sentinel
-#: static/src/dashboard/audit_dashboard.xml:0
-msgid "Deletes Today"
-msgstr "Eliminaciones Hoy"
-
-#. module: audit_security_sentinel
-#: static/src/dashboard/audit_dashboard.xml:0
-msgid "Updates Today"
-msgstr "Modificaciones Hoy"
-
-#. module: audit_security_sentinel
-#: static/src/dashboard/audit_dashboard.xml:0
-msgid "Quick Actions"
-msgstr "Acciones Rapidas"
-
-#. module: audit_security_sentinel
-#: static/src/dashboard/audit_dashboard.xml:0
-msgid "View All Logs"
-msgstr "Ver Todos los Logs"
-
-#. module: audit_security_sentinel
-#: static/src/dashboard/audit_dashboard.xml:0
-msgid "Configure Rules"
-msgstr "Configurar Reglas"
-
-#. module: audit_security_sentinel
-#: static/src/dashboard/audit_dashboard.xml:0
-msgid "Recent Activity (Last 10)"
-msgstr "Actividad Reciente (Ultimos 10)"
-
-#. module: audit_security_sentinel
-#: static/src/dashboard/audit_dashboard.xml:0
-msgid "Date"
-msgstr "Fecha"
-
-#. module: audit_security_sentinel
-#: static/src/dashboard/audit_dashboard.xml:0
-msgid "User"
-msgstr "Usuario"
-
-#. module: audit_security_sentinel
-#: static/src/dashboard/audit_dashboard.xml:0
-msgid "Action"
-msgstr "Accion"
-
-#. module: audit_security_sentinel
-#: static/src/dashboard/audit_dashboard.xml:0
-msgid "Model"
-msgstr "Modelo"
-
-#. module: audit_security_sentinel
-#: static/src/dashboard/audit_dashboard.xml:0
-msgid "Resource"
-msgstr "Recurso"
-
-#. module: audit_security_sentinel
-#: static/src/dashboard/audit_dashboard.xml:0
-msgid "IP Address"
-msgstr "Direccion IP"
-
-#. module: audit_security_sentinel
-#: static/src/dashboard/audit_dashboard.xml:0
-msgid "No audit logs yet. Configure audit rules to start monitoring."
-msgstr "Aun no hay logs de auditoria. Configure reglas de auditoria para comenzar el monitoreo."
-
-#. module: audit_security_sentinel
-#. -----------------------------------------------------------------------
-#. Wizard strings (audit.report.wizard)
-#. -----------------------------------------------------------------------
-#: model:ir.model,name:audit_security_sentinel.model_audit_report_wizard
-msgid "Audit Report Wizard"
-msgstr "Asistente de Informe de Auditoria"
-
-#. module: audit_security_sentinel
-#: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_report_wizard__date_from
-msgid "Date From"
-msgstr "Fecha Desde"
-
-#. module: audit_security_sentinel
-#: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_report_wizard__date_to
-msgid "Date To"
-msgstr "Fecha Hasta"
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.view_audit_report_wizard_form
+msgid "Export Excel"
+msgstr "Exportar Excel"
 
 #. module: audit_security_sentinel
 #: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_report_wizard__export_format
 msgid "Export Format"
-msgstr "Formato de Exportacion"
+msgstr "Formato de exportación"
 
 #. module: audit_security_sentinel
-#: model:ir.model.fields.selection,name:audit_security_sentinel.selection__audit_report_wizard__export_format__pdf
-msgid "PDF Report"
-msgstr "Informe PDF"
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.view_audit_report_wizard_form
+msgid "Export Options"
+msgstr "Opciones de exportación"
 
 #. module: audit_security_sentinel
-#: model:ir.model.fields.selection,name:audit_security_sentinel.selection__audit_report_wizard__export_format__excel
-msgid "Excel Export"
-msgstr "Exportacion Excel"
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.view_audit_report_wizard_form
+msgid "Export PDF"
+msgstr "Exportar PDF"
 
 #. module: audit_security_sentinel
-#: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_report_wizard__include_details
-msgid "Include change details"
-msgstr "Incluir detalle de cambios"
+#: model:ir.model.fields,field_description:audit_security_sentinel.field_res_config_settings__audit_sensitive_field_patterns
+msgid "Extra Sensitive Field Patterns"
+msgstr "Otros campos sensibles"
 
 #. module: audit_security_sentinel
-#: model:ir.actions.act_window,name:audit_security_sentinel.action_audit_report_wizard
-msgid "Compliance Report"
-msgstr "Informe de Cumplimiento"
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.res_config_settings_view_form_audit
+msgid "Extra comma-separated substrings that flag a field as sensitive. Matching values are stored as <redacted>. Adds to the built-in list (password, token, secret, api_key, iban, card, ...)."
+msgstr "Textos adicionales, separados por comas, que marcan un campo como sensible. Sus valores se guardan como <redacted>. Se suman a la lista incluida (password, token, secret, api_key, iban, card, ...)."
 
 #. module: audit_security_sentinel
-#. -----------------------------------------------------------------------
-#. Access control names (ir.model.access.csv)
-#. -----------------------------------------------------------------------
-#: model:ir.model.access,name:audit_security_sentinel.access_audit_log_user
-msgid "audit.log.user"
-msgstr "audit.log.usuario"
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.xml:0
+#, python-format
+msgid "Failed to load audit data:"
+msgstr "No se pudieron cargar los datos de auditoría:"
 
 #. module: audit_security_sentinel
-#: model:ir.model.access,name:audit_security_sentinel.access_audit_log_manager
-msgid "audit.log.manager"
-msgstr "audit.log.administrador"
+#. odoo-python
+#: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0
+#, python-format
+msgid "Failed:"
+msgstr "Fallidos:"
 
 #. module: audit_security_sentinel
-#: model:ir.model.access,name:audit_security_sentinel.access_audit_rule_manager
-msgid "audit.rule.manager"
-msgstr "audit.rule.administrador"
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.xml:0
+#, python-format
+msgid "Field"
+msgstr "Campo"
 
 #. module: audit_security_sentinel
-#: model:ir.model.access,name:audit_security_sentinel.access_audit_report_wizard_manager
-msgid "audit.report.wizard.manager"
-msgstr "audit.report.wizard.administrador"
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.xml:0
+#, python-format
+msgid "Field Changes"
+msgstr "Cambios por campo"
 
 #. module: audit_security_sentinel
-#: model:ir.model.access,name:audit_security_sentinel.access_audit_report_wizard_user
-msgid "audit.report.wizard.user"
-msgstr "audit.report.wizard.usuario"
+#: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_rule__log_field_ids
+msgid "Fields to Monitor"
+msgstr "Campos que se vigilan"
 
 #. module: audit_security_sentinel
-#. -----------------------------------------------------------------------
-#. Group-by labels (from search views)
-#. -----------------------------------------------------------------------
-#: model:ir.ui.view,arch_db:audit_security_sentinel.view_audit_log_search
-msgid "User"
-msgstr "Usuario"
-
-#. module: audit_security_sentinel
-#: model:ir.ui.view,arch_db:audit_security_sentinel.view_audit_log_search
-msgid "Model"
-msgstr "Modelo"
-
-#. module: audit_security_sentinel
-#: model:ir.ui.view,arch_db:audit_security_sentinel.view_audit_log_search
-msgid "Action Type"
-msgstr "Tipo de Accion"
-
-#. module: audit_security_sentinel
-#: model:ir.ui.view,arch_db:audit_security_sentinel.view_audit_log_search
-msgid "Date"
-msgstr "Fecha"
-
-#. module: audit_security_sentinel
-#. -----------------------------------------------------------------------
-#. Wizard: audit.report.wizard — additional field labels & Python strings
-#. -----------------------------------------------------------------------
-#: model:ir.model,description:audit_security_sentinel.model_audit_report_wizard
-msgid "Compliance Report Wizard"
-msgstr "Asistente de Informe de Cumplimiento"
-
-#. module: audit_security_sentinel
-#: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_report_wizard__include_creates
-msgid "Include Creates"
-msgstr "Incluir Creaciones"
-
-#. module: audit_security_sentinel
-#: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_report_wizard__include_writes
-msgid "Include Writes"
-msgstr "Incluir Modificaciones"
-
-#. module: audit_security_sentinel
-#: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_report_wizard__include_deletes
-msgid "Include Deletes"
-msgstr "Incluir Eliminaciones"
-
-#. module: audit_security_sentinel
-#: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_report_wizard__model_ids
-msgid "Models"
-msgstr "Modelos"
-
-#. module: audit_security_sentinel
-#: model:ir.model.fields,help:audit_security_sentinel.field_audit_report_wizard__model_ids
-msgid "Leave empty to include all models."
-msgstr "Deje vacio para incluir todos los modelos."
-
-#. module: audit_security_sentinel
-#: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_report_wizard__user_ids
-msgid "Users"
-msgstr "Usuarios"
-
-#. module: audit_security_sentinel
-#: model:ir.model.fields,help:audit_security_sentinel.field_audit_report_wizard__user_ids
-msgid "Leave empty to include all users."
-msgstr "Deje vacio para incluir todos los usuarios."
-
-#. module: audit_security_sentinel
-#: model:ir.model.fields,help:audit_security_sentinel.field_audit_report_wizard__include_details
-msgid "Include field-level change details. Increases file size significantly."
-msgstr "Incluir detalle de cambios a nivel de campo. Aumenta significativamente el tamano del archivo."
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.view_audit_rule_form
+msgid "Fields to Monitor (for Updates)"
+msgstr "Campos que se vigilan (en modificaciones)"
 
 #. module: audit_security_sentinel
 #: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_report_wizard__file_data
@@ -835,309 +647,835 @@ msgstr "Archivo"
 #. module: audit_security_sentinel
 #: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_report_wizard__file_name
 msgid "File Name"
-msgstr "Nombre del Archivo"
+msgstr "Nombre del archivo"
 
 #. module: audit_security_sentinel
-#: model:ir.model.fields.selection,name:audit_security_sentinel.selection__audit_report_wizard__export_format__xlsx
-msgid "Excel Export"
-msgstr "Exportacion Excel"
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.view_audit_report_wizard_form
+msgid "Filters"
+msgstr "Filtros"
 
 #. module: audit_security_sentinel
-#: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0
-#, python-format
-msgid "You must select at least one action type to include in the report."
-msgstr "Debe seleccionar al menos un tipo de accion para incluir en el informe."
+#: model:ir.model.fields,help:audit_security_sentinel.field_res_config_settings__audit_hash_salt_display
+msgid "First 8 characters of the active HMAC key used for the integrity hashes, shown for verification purposes. The full key is never exposed."
+msgstr "Primeros 8 caracteres de la clave HMAC en uso, para poder comprobarla. La clave completa no se muestra nunca."
 
 #. module: audit_security_sentinel
-#: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0
-#, python-format
-msgid "The xlsxwriter library is required for Excel export but is not installed."
-msgstr "La libreria xlsxwriter es necesaria para la exportacion Excel pero no esta instalada."
-
-#. module: audit_security_sentinel
-#: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0
-#, python-format
-msgid "Unknown"
-msgstr "Desconocido"
-
-#. module: audit_security_sentinel
-#: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0
-#, python-format
-msgid "Summary"
-msgstr "Resumen"
-
-#. module: audit_security_sentinel
-#: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0
-#, python-format
-msgid "Security Audit Report"
-msgstr "Informe de Auditoria de Seguridad"
-
-#. module: audit_security_sentinel
-#: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0
-#, python-format
-msgid "Date Range:"
-msgstr "Rango de Fechas:"
-
-#. module: audit_security_sentinel
+#. odoo-python
 #: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0
 #, python-format
 msgid "From:"
 msgstr "Desde:"
 
 #. module: audit_security_sentinel
-#: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0
-#, python-format
-msgid "To:"
-msgstr "Hasta:"
+#: model:res.groups,comment:audit_security_sentinel.group_audit_manager
+msgid "Full access: configure audit rules, view all logs and dashboard."
+msgstr "Acceso completo: configurar las reglas de auditoría y ver todos los registros y el panel."
 
 #. module: audit_security_sentinel
-#: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0
+#. odoo-python
+#: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0 model_terms:ir.ui.view,arch_db:audit_security_sentinel.report_audit
 #, python-format
-msgid "Total Records:"
-msgstr "Total de Registros:"
+msgid "Generated by Security Sentinel — Confidential"
+msgstr "Generado por Security Sentinel. Confidencial"
 
 #. module: audit_security_sentinel
-#: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0
-#, python-format
-msgid "Breakdown by Action Type"
-msgstr "Desglose por Tipo de Accion"
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.res_config_settings_view_form_audit
+msgid "HMAC Key Verification"
+msgstr "Comprobación de la clave HMAC"
 
 #. module: audit_security_sentinel
+#. odoo-python
 #: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0
 #, python-format
-msgid "Action Type"
-msgstr "Tipo de Accion"
+msgid "Hash Integrity Verification"
+msgstr "Verificación de integridad de hash"
 
 #. module: audit_security_sentinel
+#: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_log__hash_version
+msgid "Hash Version"
+msgstr "Versión del hash"
+
+#. module: audit_security_sentinel
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.res_config_settings_view_form_audit
+msgid "How often (in seconds) the real-time dashboard auto-refreshes its data."
+msgstr "Cada cuántos segundos actualiza sus datos el panel en tiempo real."
+
+#. module: audit_security_sentinel
+#: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_log__id model:ir.model.fields,field_description:audit_security_sentinel.field_audit_report_wizard__id model:ir.model.fields,field_description:audit_security_sentinel.field_audit_rule__id model_terms:ir.ui.view,arch_db:audit_security_sentinel.report_audit
+msgid "ID"
+msgstr "ID"
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.xml:0
+#, python-format
+msgid "ID:"
+msgstr "ID:"
+
+#. module: audit_security_sentinel
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.report_audit
+msgid "INTEGRITY ALERT:"
+msgstr "ALERTA DE INTEGRIDAD:"
+
+#. module: audit_security_sentinel
+#. odoo-python
 #: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0
 #, python-format
-msgid "Count"
-msgstr "Cantidad"
+msgid "INTEGRITY ALERT: Tampered records detected"
+msgstr "ALERTA DE INTEGRIDAD: se detectaron registros alterados"
 
 #. module: audit_security_sentinel
-#: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0
+#. odoo-javascript
+#. odoo-python
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.xml:0 code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0 model:ir.model.fields,field_description:audit_security_sentinel.field_audit_log__ip_address model_terms:ir.ui.view,arch_db:audit_security_sentinel.report_audit
 #, python-format
-msgid "Breakdown by Model"
-msgstr "Desglose por Modelo"
+msgid "IP Address"
+msgstr "Dirección IP"
 
 #. module: audit_security_sentinel
-#: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0
-#, python-format
-msgid "Breakdown by User"
-msgstr "Desglose por Usuario"
+#: model:ir.model.fields,help:audit_security_sentinel.field_audit_log__ip_address
+msgid "IP address of the user who performed the action"
+msgstr "Dirección IP del usuario que realizó la acción"
 
 #. module: audit_security_sentinel
-#: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0
-#, python-format
-msgid "Audit Logs"
-msgstr "Logs de Auditoria"
+#: model:ir.model.fields,help:audit_security_sentinel.field_audit_rule__active
+msgid "If unchecked, this rule will not be applied."
+msgstr "Si está desmarcada, esta regla no se aplicará."
 
 #. module: audit_security_sentinel
-#: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0
-#, python-format
-msgid "Resource Name"
-msgstr "Nombre del Recurso"
+#: model:ir.model,name:audit_security_sentinel.model_audit_log
+msgid "Immutable Audit Log"
+msgstr "Registro de auditoría inmutable"
 
 #. module: audit_security_sentinel
-#: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0
-#, python-format
-msgid "Resource ID"
-msgstr "ID del Recurso"
+#: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_report_wizard__include_details
+msgid "Include Change Details"
+msgstr "Incluir el detalle de los cambios"
 
 #. module: audit_security_sentinel
-#: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0
-#, python-format
-msgid "Details"
-msgstr "Detalles"
+#: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_report_wizard__include_creates
+msgid "Include Creates"
+msgstr "Incluir creaciones"
 
 #. module: audit_security_sentinel
+#: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_report_wizard__include_deletes
+msgid "Include Deletes"
+msgstr "Incluir eliminaciones"
+
+#. module: audit_security_sentinel
+#: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_report_wizard__include_writes
+msgid "Include Writes"
+msgstr "Incluir modificaciones"
+
+#. module: audit_security_sentinel
+#: model:ir.model.fields,help:audit_security_sentinel.field_audit_report_wizard__include_details
+msgid "Include field-level change details. Increases file size significantly."
+msgstr "Incluye el detalle de cambios campo por campo. El archivo queda bastante más grande."
+
+#. module: audit_security_sentinel
+#. odoo-python
 #: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0
 #, python-format
 msgid "Integrity"
 msgstr "Integridad"
 
 #. module: audit_security_sentinel
-#: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0
-#, python-format
-msgid "Hash Integrity Verification"
-msgstr "Verificacion de Integridad de Hash"
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.res_config_settings_view_form_audit
+msgid "Integrity & Cryptography"
+msgstr "Integridad y criptografía"
 
 #. module: audit_security_sentinel
-#: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.js:0
 #, python-format
-msgid "Total Records Checked:"
-msgstr "Total de Registros Verificados:"
+msgid "Integrity Alert"
+msgstr "Alerta de integridad"
 
 #. module: audit_security_sentinel
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.report_audit
+msgid "Integrity Checks Passed"
+msgstr "Verificaciones de integridad aprobadas"
+
+#. module: audit_security_sentinel
+#: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_log__hash
+msgid "Integrity Hash"
+msgstr "Hash de integridad"
+
+#. module: audit_security_sentinel
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.report_audit
+msgid "Integrity Verification"
+msgstr "Verificación de integridad"
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.js:0
+#, python-format
+msgid "Integrity Verified"
+msgstr "Integridad verificada"
+
+#. module: audit_security_sentinel
+#: model:ir.model.fields,help:audit_security_sentinel.field_audit_log__hash_version
+msgid "Integrity algorithm version. Empty/1 = legacy salted SHA-256; 2 = chained HMAC-SHA256 over the full payload."
+msgstr "Versión del algoritmo de integridad. Vacío o 1 = SHA-256 con sal, el antiguo; 2 = HMAC-SHA256 encadenado sobre todo el contenido."
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.js:0
+#, python-format
+msgid "Integrity check overdue: its scheduled action is not running"
+msgstr "Verificación de integridad atrasada: su acción programada no se está ejecutando"
+
+#. module: audit_security_sentinel
+#: model:ir.model.fields,help:audit_security_sentinel.field_audit_log__previous_hash
+msgid "Integrity hash of the preceding audit log entry. Links the chain so that deleting or reordering an intermediate record is detected (CR-02)."
+msgstr "Hash de integridad del registro anterior. Une la cadena, de modo que se detecta si alguien elimina o reordena un registro intermedio."
+
+#. module: audit_security_sentinel
+#: model:ir.model.fields,help:audit_security_sentinel.field_audit_log__hash
+msgid "Integrity hash of this entry (HMAC-SHA256 over the full payload, chained to the previous entry for v2 records)."
+msgstr "Hash de integridad de este registro (HMAC-SHA256 sobre todo su contenido, encadenado al registro anterior en la versión 2)."
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.js:0
+#, python-format
+msgid "Integrity not verified yet"
+msgstr "La integridad aún no se ha verificado"
+
+#. module: audit_security_sentinel
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.report_audit
+msgid "Investigate immediately. These records may have been altered outside the system."
+msgstr "Investigue de inmediato. Estos registros pueden haberse alterado fuera del sistema."
+
+#. module: audit_security_sentinel
+#: model:ir.model.fields,help:audit_security_sentinel.field_audit_log__details
+msgid "JSON containing old and new values"
+msgstr "JSON con valores anteriores y nuevos"
+
+#. module: audit_security_sentinel
+#: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_log__write_uid model:ir.model.fields,field_description:audit_security_sentinel.field_audit_report_wizard__write_uid model:ir.model.fields,field_description:audit_security_sentinel.field_audit_rule__write_uid
+msgid "Last Updated by"
+msgstr "Última actualización por"
+
+#. module: audit_security_sentinel
+#: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_log__write_date model:ir.model.fields,field_description:audit_security_sentinel.field_audit_report_wizard__write_date model:ir.model.fields,field_description:audit_security_sentinel.field_audit_rule__write_date
+msgid "Last Updated on"
+msgstr "Última actualización el"
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.xml:0
+#, python-format
+msgid "Last check:"
+msgstr "Última verificación:"
+
+#. module: audit_security_sentinel
+#: model:ir.model.fields,help:audit_security_sentinel.field_audit_report_wizard__model_ids
+msgid "Leave empty to include all models."
+msgstr "Déjelo vacío para incluir todos los modelos."
+
+#. module: audit_security_sentinel
+#: model:ir.model.fields,help:audit_security_sentinel.field_audit_report_wizard__user_ids
+msgid "Leave empty to include all users."
+msgstr "Déjelo vacío para incluir a todos los usuarios."
+
+#. module: audit_security_sentinel
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.view_audit_rule_form
+msgid "Leave empty to monitor all fields..."
+msgstr "Déjelo vacío para vigilar todos los campos..."
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.xml:0
+#, python-format
+msgid "Loading security data..."
+msgstr "Cargando los datos de seguridad..."
+
+#. module: audit_security_sentinel
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.view_audit_rule_search
+msgid "Log Creates"
+msgstr "Registrar creaciones"
+
+#. module: audit_security_sentinel
+#: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_rule__log_create
+msgid "Log Creations"
+msgstr "Registrar creaciones"
+
+#. module: audit_security_sentinel
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.view_audit_rule_search
+msgid "Log Deletes"
+msgstr "Registrar eliminaciones"
+
+#. module: audit_security_sentinel
+#: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_rule__log_unlink
+msgid "Log Deletions"
+msgstr "Registrar eliminaciones"
+
+#. module: audit_security_sentinel
+#. odoo-python
+#: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0
+#, python-format
+msgid "Log ID"
+msgstr "ID del registro"
+
+#. module: audit_security_sentinel
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.res_config_settings_view_form_audit
+msgid "Log Retention"
+msgstr "Retención de los registros"
+
+#. module: audit_security_sentinel
+#: model:ir.model.fields,field_description:audit_security_sentinel.field_res_config_settings__audit_retention_days
+msgid "Log Retention (Days)"
+msgstr "Retención de los registros (días)"
+
+#. module: audit_security_sentinel
+#: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_rule__log_write model_terms:ir.ui.view,arch_db:audit_security_sentinel.view_audit_rule_search
+msgid "Log Updates"
+msgstr "Registrar modificaciones"
+
+#. module: audit_security_sentinel
+#: model:ir.model.fields,help:audit_security_sentinel.field_audit_rule__log_create
+msgid "Log when new records are created."
+msgstr "Registrar cuando se crean nuevos registros."
+
+#. module: audit_security_sentinel
+#: model:ir.model.fields,help:audit_security_sentinel.field_audit_rule__log_unlink
+msgid "Log when records are deleted."
+msgstr "Registrar cuando se eliminan registros."
+
+#. module: audit_security_sentinel
+#: model:ir.model.fields,help:audit_security_sentinel.field_audit_rule__log_write
+msgid "Log when records are modified."
+msgstr "Registrar cuando se modifican registros."
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#. odoo-python
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.xml:0 code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0 code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0 model:ir.model.fields,field_description:audit_security_sentinel.field_audit_log__model_model model_terms:ir.ui.view,arch_db:audit_security_sentinel.report_audit model_terms:ir.ui.view,arch_db:audit_security_sentinel.view_audit_log_search
+#, python-format
+msgid "Model"
+msgstr "Modelo"
+
+#. module: audit_security_sentinel
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.view_audit_rule_form
+msgid "Model Configuration"
+msgstr "Configuración del modelo"
+
+#. module: audit_security_sentinel
+#: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_rule__model_id
+msgid "Model to Monitor"
+msgstr "Modelo que se vigila"
+
+#. module: audit_security_sentinel
+#: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_report_wizard__model_ids
+msgid "Models"
+msgstr "Modelos"
+
+#. module: audit_security_sentinel
+#: model:ir.model.fields,help:audit_security_sentinel.field_audit_log__name
+msgid "Name of the affected resource"
+msgstr "Nombre del recurso afectado"
+
+#. module: audit_security_sentinel
+#. odoo-python
+#: code:addons/audit_security_sentinel/models/audit_rule.py:0
+#, python-format
+msgid "New Audit Rule"
+msgstr "Nueva regla de auditoría"
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.xml:0
+#, python-format
+msgid "New Value"
+msgstr "Valor nuevo"
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.xml:0
+#, python-format
+msgid "No activity data for the selected period"
+msgstr "Sin actividad en el período elegido"
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.xml:0 model_terms:ir.actions.act_window,help:audit_security_sentinel.action_audit_log
+#, python-format
+msgid "No audit logs found"
+msgstr "No hay registros de auditoría"
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.xml:0
+#, python-format
+msgid "No data yet"
+msgstr "Aún no hay datos"
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.xml:0
+#, python-format
+msgid "No detailed change data available for this entry."
+msgstr "Este registro no tiene detalle de cambios."
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.xml:0
+#, python-format
+msgid "No model data"
+msgstr "Sin datos por modelo"
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.xml:0
+#, python-format
+msgid "No user data"
+msgstr "Sin datos por usuario"
+
+#. module: audit_security_sentinel
+#. odoo-python
+#: code:addons/audit_security_sentinel/models/res_config_settings.py:0
+#, python-format
+msgid "Not configured"
+msgstr "No configurado"
+
+#. module: audit_security_sentinel
+#: model:ir.model.fields,help:audit_security_sentinel.field_res_config_settings__audit_retention_days
+msgid "Number of days to keep audit log records. Logs older than this will be purged by the retention cron. 0 keeps everything."
+msgstr "Días que se conservan los registros de auditoría. La tarea de retención elimina los más antiguos. Con 0 se conservan todos."
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.xml:0
+#, python-format
+msgid "Old Value"
+msgstr "Valor anterior"
+
+#. module: audit_security_sentinel
+#. odoo-python
+#: code:addons/audit_security_sentinel/models/res_config_settings.py:0
+#, python-format
+msgid "Only Compliance Officers can regenerate the hash salt."
+msgstr "Solo un Oficial de cumplimiento puede regenerar la clave."
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.xml:0
+#, python-format
+msgid "Open full record"
+msgstr "Abrir el registro completo"
+
+#. module: audit_security_sentinel
+#: model:ir.model.fields.selection,name:audit_security_sentinel.selection__audit_report_wizard__export_format__pdf
+msgid "PDF Report"
+msgstr "Informe PDF"
+
+#. module: audit_security_sentinel
+#. odoo-python
 #: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0
 #, python-format
 msgid "Passed:"
 msgstr "Aprobados:"
 
 #. module: audit_security_sentinel
-#: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0
-#, python-format
-msgid "Failed:"
-msgstr "Fallidos:"
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.res_config_settings_view_form_audit
+msgid "Preview of the active HMAC key used for the HMAC-SHA256 integrity hashes. The full key is never displayed."
+msgstr "Comienzo de la clave HMAC en uso para los hashes de integridad HMAC-SHA256. La clave completa no se muestra nunca."
 
 #. module: audit_security_sentinel
-#: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0
+#: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_log__previous_hash
+msgid "Previous Hash"
+msgstr "Hash anterior"
+
+#. module: audit_security_sentinel
+#: model:res.groups,comment:audit_security_sentinel.group_audit_user
+msgid "Read-only access to audit logs and the security dashboard."
+msgstr "Acceso de solo lectura a los registros de auditoría y al panel de seguridad."
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.xml:0
+#, python-format
+msgid "Recent Activity"
+msgstr "Actividad reciente"
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.js:0
+#, python-format
+msgid "Record Created"
+msgstr "Registro creado"
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.js:0
+#, python-format
+msgid "Record Deleted"
+msgstr "Registro eliminado"
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.js:0
+#, python-format
+msgid "Record Modified"
+msgstr "Registro modificado"
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.xml:0
+#, python-format
+msgid "Refresh"
+msgstr "Actualizar"
+
+#. module: audit_security_sentinel
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.res_config_settings_view_form_audit
+msgid "Regenerate Salt"
+msgstr "Regenerar la clave"
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.xml:0 model_terms:ir.ui.view,arch_db:audit_security_sentinel.report_audit
+#, python-format
+msgid "Resource"
+msgstr "Recurso"
+
+#. module: audit_security_sentinel
+#. odoo-python
+#: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0 model:ir.model.fields,field_description:audit_security_sentinel.field_audit_log__res_id
+#, python-format
+msgid "Resource ID"
+msgstr "ID del recurso"
+
+#. module: audit_security_sentinel
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.view_audit_log_form
+msgid "Resource Information"
+msgstr "Información del recurso"
+
+#. module: audit_security_sentinel
+#. odoo-python
+#: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0 model:ir.model.fields,field_description:audit_security_sentinel.field_audit_log__name
+#, python-format
+msgid "Resource Name"
+msgstr "Nombre del recurso"
+
+#. module: audit_security_sentinel
+#. odoo-python
+#: code:addons/audit_security_sentinel/models/audit_log.py:0
+#, python-format
+msgid "Retention policy"
+msgstr "Política de retención"
+
+#. module: audit_security_sentinel
+#: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_rule__name
+msgid "Rule Name"
+msgstr "Nombre de regla"
+
+#. module: audit_security_sentinel
+#. odoo-python
+#: code:addons/audit_security_sentinel/models/res_config_settings.py:0
+#, python-format
+msgid "Salt Regenerated"
+msgstr "Clave regenerada"
+
+#. module: audit_security_sentinel
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.view_audit_log_search
+msgid "Search Audit Logs"
+msgstr "Buscar registros de auditoría"
+
+#. module: audit_security_sentinel
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.view_audit_rule_search
+msgid "Search Audit Rules"
+msgstr "Buscar reglas de auditoría"
+
+#. module: audit_security_sentinel
+#. odoo-python
+#: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0 model:ir.actions.report,name:audit_security_sentinel.action_report_audit model:ir.model,name:audit_security_sentinel.model_report_audit_security_sentinel_report_audit model_terms:ir.ui.view,arch_db:audit_security_sentinel.report_audit
+#, python-format
+msgid "Security Audit Report"
+msgstr "Informe de auditoría de seguridad"
+
+#. module: audit_security_sentinel
+#: model:ir.actions.client,name:audit_security_sentinel.action_audit_dashboard
+msgid "Security Dashboard"
+msgstr "Panel de seguridad"
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.xml:0 model:ir.module.category,name:audit_security_sentinel.module_category_security_sentinel model:ir.ui.menu,name:audit_security_sentinel.menu_audit_security_root model_terms:ir.ui.view,arch_db:audit_security_sentinel.res_config_settings_view_form_audit
+#, python-format
+msgid "Security Sentinel"
+msgstr "Security Sentinel"
+
+#. module: audit_security_sentinel
+#. odoo-python
+#: code:addons/audit_security_sentinel/models/audit_log.py:0
+#, python-format
+msgid "Security Sentinel: %s tampered record(s) detected"
+msgstr "Security Sentinel: %s registro(s) alterado(s) detectado(s)"
+
+#. module: audit_security_sentinel
+#: model:ir.actions.server,name:audit_security_sentinel.ir_cron_cleanup_old_logs_ir_actions_server
+msgid "Security Sentinel: Cleanup Old Audit Logs"
+msgstr "Security Sentinel: eliminar registros antiguos"
+
+#. module: audit_security_sentinel
+#. odoo-python
+#: code:addons/audit_security_sentinel/models/audit_log.py:0
+#, python-format
+msgid "Security Sentinel: Integrity Report"
+msgstr "Security Sentinel: informe de integridad"
+
+#. module: audit_security_sentinel
+#: model:ir.actions.server,name:audit_security_sentinel.ir_cron_verify_integrity_ir_actions_server
+msgid "Security Sentinel: Verify Log Integrity"
+msgstr "Security Sentinel: verificar la integridad de los registros"
+
+#. module: audit_security_sentinel
+#: model:ir.model.fields,help:audit_security_sentinel.field_audit_rule__log_field_ids
+msgid "Select specific fields to monitor. Leave empty to monitor all stored fields."
+msgstr "Elija los campos que se vigilan. Déjelo vacío para vigilar todos los campos almacenados."
+
+#. module: audit_security_sentinel
+#: model:ir.model.fields,help:audit_security_sentinel.field_audit_rule__model_id
+msgid "Select the model you want to audit. System and transient models are excluded."
+msgstr "Elija el modelo que quiere auditar. Los modelos de sistema y los transitorios no aparecen."
+
+#. module: audit_security_sentinel
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.res_config_settings_view_form_audit
+msgid "Sensitive Field Masking"
+msgstr "Ocultar los campos sensibles"
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.js:0 code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.xml:0
+#, python-format
+msgid "Settings"
+msgstr "Ajustes"
+
+#. module: audit_security_sentinel
+#. odoo-python
+#: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0 code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0
 #, python-format
 msgid "Status"
 msgstr "Estado"
 
 #. module: audit_security_sentinel
+#. odoo-python
 #: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0
 #, python-format
-msgid "INTEGRITY ALERT: Tampered records detected"
-msgstr "ALERTA DE INTEGRIDAD: Registros alterados detectados"
+msgid "Summary"
+msgstr "Resumen"
 
 #. module: audit_security_sentinel
+#. odoo-python
 #: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0
 #, python-format
 msgid "Tampered Record IDs"
-msgstr "IDs de Registros Alterados"
+msgstr "IDs de registros alterados"
 
 #. module: audit_security_sentinel
-#: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0
-#, python-format
-msgid "Log ID"
-msgstr "ID de Log"
-
-#. module: audit_security_sentinel
-#: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0
-#, python-format
-msgid "ALL RECORDS PASSED integrity verification"
-msgstr "TODOS LOS REGISTROS PASARON la verificacion de integridad"
-
-#. module: audit_security_sentinel
-#: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0
-#, python-format
-msgid "Generated by Security Sentinel — Confidential"
-msgstr "Generado por Security Sentinel — Confidencial"
-
-#. module: audit_security_sentinel
-#. -----------------------------------------------------------------------
-#. Wizard view strings (from XML)
-#. -----------------------------------------------------------------------
-#: model:ir.ui.view,arch_db:audit_security_sentinel.view_audit_report_wizard_form
-msgid "Date Range"
-msgstr "Rango de Fechas"
-
-#. module: audit_security_sentinel
-#: model:ir.ui.view,arch_db:audit_security_sentinel.view_audit_report_wizard_form
-msgid "Export Options"
-msgstr "Opciones de Exportacion"
-
-#. module: audit_security_sentinel
-#: model:ir.ui.view,arch_db:audit_security_sentinel.view_audit_report_wizard_form
-msgid "Filters"
-msgstr "Filtros"
-
-#. module: audit_security_sentinel
-#: model:ir.ui.view,arch_db:audit_security_sentinel.view_audit_report_wizard_form
-msgid "Action Types"
-msgstr "Tipos de Accion"
-
-#. module: audit_security_sentinel
-#: model:ir.ui.view,arch_db:audit_security_sentinel.view_audit_report_wizard_form
-msgid "All models..."
-msgstr "Todos los modelos..."
-
-#. module: audit_security_sentinel
-#: model:ir.ui.view,arch_db:audit_security_sentinel.view_audit_report_wizard_form
-msgid "All users..."
-msgstr "Todos los usuarios..."
-
-#. module: audit_security_sentinel
-#: model:ir.ui.view,arch_db:audit_security_sentinel.view_audit_report_wizard_form
-msgid "Export Excel"
-msgstr "Exportar Excel"
-
-#. module: audit_security_sentinel
-#: model:ir.ui.view,arch_db:audit_security_sentinel.view_audit_report_wizard_form
-msgid "Export PDF"
-msgstr "Exportar PDF"
-
-#. module: audit_security_sentinel
-#: model:ir.ui.view,arch_db:audit_security_sentinel.view_audit_report_wizard_form
-msgid "Cancel"
-msgstr "Cancelar"
-
-#. module: audit_security_sentinel
-#: model:ir.ui.menu,name:audit_security_sentinel.menu_audit_report_wizard
-msgid "Compliance Report"
-msgstr "Informe de Cumplimiento"
-
-#. module: audit_security_sentinel
-#. -----------------------------------------------------------------------
-#. Report action and template strings
-#. -----------------------------------------------------------------------
-#: model:ir.actions.report,name:audit_security_sentinel.action_report_audit
-msgid "Security Audit Report"
-msgstr "Informe de Auditoria de Seguridad"
-
-#. module: audit_security_sentinel
-#: report:audit_security_sentinel.report_audit:0
-msgid "Executive Summary"
-msgstr "Resumen Ejecutivo"
-
-#. module: audit_security_sentinel
-#: report:audit_security_sentinel.report_audit:0
-msgid "Period:"
-msgstr "Periodo:"
-
-#. module: audit_security_sentinel
-#: report:audit_security_sentinel.report_audit:0
-msgid "Total Audit Records"
-msgstr "Total de Registros de Auditoria"
-
-#. module: audit_security_sentinel
-#: report:audit_security_sentinel.report_audit:0
-msgid "Integrity Checks Passed"
-msgstr "Verificaciones de Integridad Aprobadas"
-
-#. module: audit_security_sentinel
-#: report:audit_security_sentinel.report_audit:0
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.report_audit
 msgid "Tampered Records"
-msgstr "Registros Alterados"
+msgstr "Registros alterados"
 
 #. module: audit_security_sentinel
-#: report:audit_security_sentinel.report_audit:0
-msgid "Integrity Verification"
-msgstr "Verificacion de Integridad"
+#: model:ir.model.fields,help:audit_security_sentinel.field_audit_log__model_model
+msgid "Technical name of the model (e.g., res.partner)"
+msgstr "Nombre técnico del modelo (ej., res.partner)"
 
 #. module: audit_security_sentinel
-#: report:audit_security_sentinel.report_audit:0
-msgid "ALL RECORDS PASSED integrity verification"
-msgstr "TODOS LOS REGISTROS PASARON la verificacion de integridad"
+#. odoo-python
+#: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0
+#, python-format
+msgid "The report contains %(count)s records which exceeds the limit of %(max)s. Please narrow the date range or apply additional filters."
+msgstr "El informe tiene %(count)s registros y supera el límite de %(max)s. Acorte el rango de fechas o agregue filtros."
 
 #. module: audit_security_sentinel
-#: report:audit_security_sentinel.report_audit:0
-msgid "records verified. No evidence of tampering detected."
-msgstr "registros verificados. No se detecto evidencia de alteracion."
+#. odoo-python
+#: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0
+#, python-format
+msgid "The xlsxwriter library is required for Excel export but is not installed."
+msgstr "La exportación a Excel necesita la biblioteca xlsxwriter, que no está instalada."
 
 #. module: audit_security_sentinel
-#: report:audit_security_sentinel.report_audit:0
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.res_config_settings_view_form_audit
+msgid "This will invalidate ALL existing integrity hashes. Proceed?"
+msgstr "Esto invalidará TODOS los hashes de integridad existentes. ¿Desea continuar?"
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.xml:0
+#, python-format
+msgid "Time until next refresh"
+msgstr "Tiempo hasta la próxima actualización"
+
+#. module: audit_security_sentinel
+#. odoo-python
+#: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0
+#, python-format
+msgid "To:"
+msgstr "Hasta:"
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.xml:0
+#, python-format
+msgid "Today"
+msgstr "Hoy"
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.xml:0
+#, python-format
+msgid "Toggle auto-refresh"
+msgstr "Activar o detener la actualización automática"
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.xml:0
+#, python-format
+msgid "Top Active Users"
+msgstr "Usuarios con más actividad"
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.xml:0
+#, python-format
+msgid "Top Monitored Models"
+msgstr "Modelos con más actividad"
+
+#. module: audit_security_sentinel
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.report_audit
+msgid "Total Audit Records"
+msgstr "Total de registros de auditoría"
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.xml:0
+#, python-format
+msgid "Total Events"
+msgstr "Total de eventos"
+
+#. module: audit_security_sentinel
+#. odoo-python
+#: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0
+#, python-format
+msgid "Total Records Checked:"
+msgstr "Total de registros verificados:"
+
+#. module: audit_security_sentinel
+#. odoo-python
+#: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0
+#, python-format
+msgid "Total Records:"
+msgstr "Total de registros:"
+
+#. module: audit_security_sentinel
+#: model:ir.model.fields,field_description:audit_security_sentinel.field_res_config_settings__audit_trusted_proxies model_terms:ir.ui.view,arch_db:audit_security_sentinel.res_config_settings_view_form_audit
+msgid "Trusted Proxies"
+msgstr "Proxies de confianza"
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.js:0
+#, python-format
+msgid "UPDATE"
+msgstr "MODIFICACIÓN"
+
+#. module: audit_security_sentinel
+#. odoo-python
+#: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0 code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0
+#, python-format
+msgid "Unknown"
+msgstr "Desconocido"
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.js:0 code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.xml:0 model_terms:ir.ui.view,arch_db:audit_security_sentinel.view_audit_log_search
+#, python-format
+msgid "Updates"
+msgstr "Modificaciones"
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#. odoo-python
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.xml:0 code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0 code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0 model:ir.model.fields,field_description:audit_security_sentinel.field_audit_log__user_id model_terms:ir.ui.view,arch_db:audit_security_sentinel.report_audit model_terms:ir.ui.view,arch_db:audit_security_sentinel.view_audit_log_search
+#, python-format
+msgid "User"
+msgstr "Usuario"
+
+#. module: audit_security_sentinel
+#: model:ir.model.fields,field_description:audit_security_sentinel.field_audit_report_wizard__user_ids
+msgid "Users"
+msgstr "Usuarios"
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.xml:0
+#, python-format
+msgid "View All"
+msgstr "Ver todo"
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.xml:0
+#, python-format
+msgid "View All Logs"
+msgstr "Ver todos los registros"
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.xml:0
+#, python-format
+msgid "View change details"
+msgstr "Ver el detalle de los cambios"
+
+#. module: audit_security_sentinel
+#: model:ir.model.fields.selection,name:audit_security_sentinel.selection__audit_log__action_type__write
+msgid "Write"
+msgstr "Modificar"
+
+#. module: audit_security_sentinel
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.view_audit_report_wizard_form
+msgid "Writes"
+msgstr "Modificaciones"
+
+#. module: audit_security_sentinel
+#. odoo-python
+#: code:addons/audit_security_sentinel/wizard/audit_report_wizard.py:0
+#, python-format
+msgid "You must select at least one action type to include in the report."
+msgstr "Debe seleccionar al menos un tipo de acción para incluir en el informe."
+
+#. module: audit_security_sentinel
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.report_audit
+msgid ""
+"records verified: every one of the period, listed or not, with its\n"
+"                                        signature and its place in the chain. No evidence of tampering detected."
+msgstr ""
+"registros verificados: todos los del período, estén o no en la lista, con su\n"
+"                                        firma y su lugar en la cadena. No hay evidencia de alteración."
+
+#. module: audit_security_sentinel
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.report_audit
+msgid "records)"
+msgstr "registros)"
+
+#. module: audit_security_sentinel
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.xml:0
+#, python-format
+msgid "tampered record(s)"
+msgstr "registro(s) alterado(s)"
+
+#. module: audit_security_sentinel
+#: model_terms:ir.ui.view,arch_db:audit_security_sentinel.report_audit
 msgid "tampered record(s) detected"
 msgstr "registro(s) alterado(s) detectado(s)"
 
 #. module: audit_security_sentinel
-#: report:audit_security_sentinel.report_audit:0
-msgid "Affected log IDs:"
-msgstr "IDs de logs afectados:"
-
-#. module: audit_security_sentinel
-#: report:audit_security_sentinel.report_audit:0
-msgid "Investigate immediately. These records may have been altered outside the system."
-msgstr "Investigue inmediatamente. Estos registros pueden haber sido alterados fuera del sistema."
-
-#. module: audit_security_sentinel
-#: report:audit_security_sentinel.report_audit:0
-msgid "Activity Detail"
-msgstr "Detalle de Actividad"
-
-#. module: audit_security_sentinel
-#: report:audit_security_sentinel.report_audit:0
-msgid "Generated by Security Sentinel — Confidential"
-msgstr "Generado por Security Sentinel — Confidencial"
+#. odoo-javascript
+#: code:addons/audit_security_sentinel/static/src/dashboard/audit_dashboard.xml:0 model_terms:ir.ui.view,arch_db:audit_security_sentinel.report_audit
+#, python-format
+msgid "to"
+msgstr "a"

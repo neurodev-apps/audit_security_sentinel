@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Odoo 17 Security Sentinel: Anti-Fraud & Audit Log',
-    'version': '17.0.2.1.5',
+    'version': '17.0.2.3.0',
     'category': 'Security',
     'summary': 'Immutable chained HMAC-SHA256 audit logging, sensitive-data masking, role-based detail access, real-time OWL dashboard, compliance reports & automated integrity verification',
     'description': """
@@ -15,7 +15,7 @@ Enterprise-grade security module for Odoo 17:
 * **Sensitive-Data Masking** — passwords, tokens, API keys, IBAN/card numbers and other secrets are stored as <redacted>, never in clear text
 * **Automated Integrity Verification** — cron recalculates the full hash chain and alerts on tampering, deletion or reordering of any record
 * **Compliance Reports** — export audit data to PDF or Excel with one click
-* **Role-Based Access** — Audit User sees metadata only; change details and detailed exports are restricted to the Compliance Officer
+* **Role-Based Access** — Audit User sees metadata only; change details and detailed exports are restricted to the Compliance Officer. The administrator starts with this role, and gives the others in Settings > Users
 * **IP Address Tracking** — captures client IP with trusted-proxy header support
 * **Configurable Rules** — choose models and fields to monitor
 
@@ -58,6 +58,7 @@ only when a Compliance Officer explicitly enables it.
         ],
     },
     'post_load': 'post_load',
+    'post_init_hook': 'post_init_hook',
     'uninstall_hook': 'uninstall_hook',
     'installable': True,
     'application': True,

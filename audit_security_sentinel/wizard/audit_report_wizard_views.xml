@@ -21,13 +21,19 @@
                 <group string="Filters">
                     <group col="2">
                         <label for="include_creates" string="Action Types"/>
-                        <div class="d-flex gap-4">
-                            <field name="include_creates"/>
-                            <label for="include_creates" string="Creates"/>
-                            <field name="include_writes"/>
-                            <label for="include_writes" string="Writes"/>
-                            <field name="include_deletes"/>
-                            <label for="include_deletes" string="Deletes"/>
+                        <div class="d-flex flex-wrap gap-2">
+                            <div class="d-flex me-3">
+                                <field name="include_creates"/>
+                                <label for="include_creates" string="Creates"/>
+                            </div>
+                            <div class="d-flex me-3">
+                                <field name="include_writes"/>
+                                <label for="include_writes" string="Writes"/>
+                            </div>
+                            <div class="d-flex me-3">
+                                <field name="include_deletes"/>
+                                <label for="include_deletes" string="Deletes"/>
+                            </div>
                         </div>
                     </group>
                     <group col="2">

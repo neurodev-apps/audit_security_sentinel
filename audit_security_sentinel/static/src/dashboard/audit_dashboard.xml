@@ -22,7 +22,7 @@
                     <div class="ms-auto text-end small text-muted">
                         <div><i class="fa fa-user me-1"/><t t-esc="props.log.user_name || 'Unknown'"/></div>
                         <div><i class="fa fa-globe me-1"/><t t-esc="props.log.ip_address || 'N/A'"/></div>
-                        <div><i class="fa fa-clock-o me-1"/><t t-esc="props.log.create_date"/></div>
+                        <div><i class="fa fa-clock-o me-1"/><t t-esc="formatDate(props.log.create_date)"/></div>
                     </div>
                 </div>
 
@@ -252,19 +252,16 @@
                     <!-- ======================================================== -->
                     <div class="row g-3 mb-4">
                         <div class="col-12">
-                            <div t-att-class="'asd-integrity-bar ' + (integrityOk ? 'asd-integrity-ok' : 'asd-integrity-alert')">
+                            <div t-attf-class="asd-integrity-bar asd-integrity-#{state.integrityStatus.state}">
                                 <div class="d-flex align-items-center gap-3">
-                                    <div t-att-class="'asd-integrity-pulse ' + (integrityOk ? 'asd-pulse-ok' : 'asd-pulse-alert')"/>
+                                    <div t-attf-class="asd-integrity-pulse asd-pulse-#{state.integrityStatus.state}"/>
                                     <div>
-                                        <span class="fw-bold">
-                                            <t t-if="integrityOk">Integrity Verified</t>
-                                            <t t-else="">Integrity Alert</t>
-                                        </span>
-                                        <span class="ms-2 small opacity-75">
-                                            Last check: <t t-esc="state.integrityStatus.last_check"/>
+                                        <span class="fw-bold" t-esc="integrityLabel"/>
+                                        <span t-if="state.integrityStatus.last_check" class="ms-2 small opacity-75">
+                                            Last check: <t t-esc="formatDate(state.integrityStatus.last_check)"/>
                                         </span>
                                     </div>
-                                    <t t-if="!integrityOk">
+                                    <t t-if="state.integrityStatus.tampered_count">
                                         <span class="asd-badge asd-badge-danger ms-auto">
                                             <t t-esc="state.integrityStatus.tampered_count"/> tampered record(s)
                                         </span>

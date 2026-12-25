@@ -6,7 +6,7 @@
         <field name="name">audit.rule.tree</field>
         <field name="model">audit.rule</field>
         <field name="arch" type="xml">
-            <tree string="Audit Rules" editable="bottom">
+            <tree string="Audit Rules" editable="bottom" open_form_view="True">
                 <field name="active" widget="boolean_toggle"/>
                 <field name="model_id"/>
                 <field name="log_create" widget="boolean_toggle"/>
@@ -50,7 +50,7 @@
                         <field name="log_field_ids" widget="many2many_tags"
                                options="{'no_create': True}"
                                placeholder="Leave empty to monitor all fields..."/>
-                        <p class="text-muted">
+                        <p class="text-muted" colspan="2">
                             <i class="fa fa-info-circle"/>
                             Select specific fields to track changes. If empty, all stored fields will be monitored.
                         </p>

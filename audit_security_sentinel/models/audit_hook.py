@@ -5,17 +5,16 @@ import hmac
 import json
 import logging
 import secrets
-import threading
 from datetime import datetime, date
 
-from odoo import api, models, SUPERUSER_ID
+import psycopg2
+
+from odoo import api, models, tools, SUPERUSER_ID
 from odoo.http import request
 
 _logger = logging.getLogger(__name__)
 
-# Salt cache keyed by DB name — multi-DB safe
-_salt_cache = {}
-_salt_lock = threading.Lock()
+SALT_PARAM = 'audit_security_sentinel.hash_salt'
 
 # Marker stored in place of a sensitive field value (CR-01).
 REDACTED = '<redacted>'
@@ -75,144 +74,99 @@ def _compute_audit_hash_v2(secret, fields):
         secret.encode('utf-8'), payload.encode('utf-8'), hashlib.sha256
     ).hexdigest()
 
-# References to original BaseModel methods — stored at module level
-# so the uninstall_hook can restore them cleanly.
+
+# References to original BaseModel methods, called by the ones that replace them.
 _original_create = None
 _original_write = None
 _original_unlink = None
 
+# The audit does not audit itself.
+_SKIPPED_MODELS = ('audit.log', 'audit.rule', 'base.model.audit.hook')
+
 
 def _get_audit_salt(env):
-    """Retrieve the hash salt from ir.config_parameter.
+    """Return the secret that signs the entries, creating it the first time.
 
-    If the parameter ``audit_security_sentinel.hash_salt`` does not exist,
-    a cryptographically-secure random 64-char hex salt is generated, stored
-    in the database and returned.
-
-    The result is cached per database name so multi-DB Odoo processes each
-    use the correct salt.  Access is serialised with ``_salt_lock`` so that
-    concurrent workers never generate two different salts.
+    There is no cache of our own: Odoo already keeps system parameters in memory,
+    and it refreshes them in every process when the value changes.
     """
-    dbname = env.cr.dbname
-    with _salt_lock:
-        if dbname in _salt_cache:
-            return _salt_cache[dbname]
+    return env['ir.config_parameter'].sudo().get_param(SALT_PARAM) or _create_salt(env)
 
-        ICP = env['ir.config_parameter'].sudo()
-        salt = ICP.get_param('audit_security_sentinel.hash_salt')
-        if not salt:
-            salt = secrets.token_hex(32)
-            ICP.set_param('audit_security_sentinel.hash_salt', salt)
+
+def _create_salt(env):
+    """Create the secret in a transaction of its own and return it.
+
+    The operation being audited can still be undone. A secret created along with it
+    would be undone too, after this process had signed entries with it.
+    """
+    for retry in (True, False):
+        try:
+            with env.registry.cursor() as cr:
+                cr.execute("SELECT value FROM ir_config_parameter WHERE key = %s", (SALT_PARAM,))
+                row = cr.fetchone()
+                if row and row[0]:
+                    return row[0]
+                salt = secrets.token_hex(32)
+                env(cr=cr)['ir.config_parameter'].sudo().set_param(SALT_PARAM, salt)
             _logger.info("Audit Security Sentinel: Generated new hash salt")
+            return salt
+        except (psycopg2.IntegrityError, psycopg2.OperationalError):
+            # Another process created it at the same time: read that one.
+            if not retry:
+                raise
 
-        _salt_cache[dbname] = salt
-        return salt
 
+def _get_rule_for(records):
+    """Return the active audit rule for the model of these records, or False.
 
-def invalidate_salt_cache():
-    """Invalidate the salt cache for all databases.
-
-    Called on module upgrade so the salt is re-read from the database.
+    Called on every create, write and unlink of the whole system: the answer is in
+    memory, and nothing goes to the database for a model without a rule.
     """
-    with _salt_lock:
-        _salt_cache.clear()
-
-
-def remove_audit_hooks():
-    """Restore original BaseModel methods when the module is uninstalled.
-
-    Reverts the monkey-patch applied by ``install_audit_hooks`` so that
-    create/write/unlink behave normally after uninstall.
-    """
-    from odoo import models as odoo_models
-    if not getattr(odoo_models.BaseModel, '_audit_sentinel_patched', False):
-        _logger.debug("Audit Security Sentinel: No hooks to remove")
-        return
-    if _original_create:
-        odoo_models.BaseModel.create = _original_create
-    if _original_write:
-        odoo_models.BaseModel.write = _original_write
-    if _original_unlink:
-        odoo_models.BaseModel.unlink = _original_unlink
+    env = records.env
+    if records._name in _SKIPPED_MODELS or 'base.model.audit.hook' not in env:
+        # Second case: another database of this server, without the module.
+        return False
     try:
-        delattr(odoo_models.BaseModel, '_audit_sentinel_patched')
-    except AttributeError:
-        pass
-    _logger.info("Audit Security Sentinel: Hooks removed successfully")
+        return env['base.model.audit.hook']._get_audit_rule(records._name)
+    except Exception:
+        # The tables of the module are not there yet: it is being installed.
+        return False
 
 
 class BaseModelAuditHook(models.AbstractModel):
     _name = 'base.model.audit.hook'
     _description = 'Audit Hook Mixin'
 
-    # Cache for audit rules — keyed by database name to be multi-DB safe
-    _audit_rules_cache = {}
-    _audit_cache_timestamps = {}
-    _rules_lock = threading.Lock()
-    _CACHE_TTL = 300  # 5 minutes cache
-
     @api.model
+    @tools.ormcache('model_name')
     def _get_audit_rule(self, model_name):
-        """Get active audit rule for a model with caching (multi-DB safe).
+        """Get the active audit rule for a model, as a plain dict, or False.
 
-        Caches a plain dict (not a recordset) to avoid stale cursor issues
-        when the cache is read across different transactions.  Access is
-        serialised with ``_rules_lock`` for thread safety.
+        Kept in the memory of Odoo, that every process forgets when a rule changes.
 
         The ORM search only flushes ``audit.rule`` and the fields in its domain
         (it is selective, never global), so it does NOT flush the caller's
-        pending records. The premature *global* flush that used to break core
-        tests came from the surrounding ``cr.savepoint()`` default of
-        ``flush=True`` — the callers now use ``flush=False`` (CR-04).
+        pending records. The savepoint does not either: a premature *global*
+        flush would change constraint and notification timing in unrelated
+        modules (CR-04).
         """
-        now = datetime.now()
-        dbname = self.env.cr.dbname
-
-        with self._rules_lock:
-            # Invalidate cache if expired for this database
-            db_timestamp = self._audit_cache_timestamps.get(dbname)
-            if (db_timestamp is None or (now - db_timestamp).total_seconds() > self._CACHE_TTL):
-                self._audit_rules_cache[dbname] = {}
-                self._audit_cache_timestamps[dbname] = now
-
-            db_cache = self._audit_rules_cache.setdefault(dbname, {})
-            if model_name in db_cache:
-                return db_cache[model_name]
-
-        # Search outside the lock to avoid holding it during DB queries
-        rule = self.env['audit.rule'].sudo().search([
-            ('model_id.model', '=', model_name),
-            ('active', '=', True),
-        ], limit=1)
-        if rule:
-            result = {
+        with self.env.cr.savepoint(flush=False):
+            rule = self.env['audit.rule'].sudo().search([
+                ('model_id.model', '=', model_name),
+                ('active', '=', True),
+            ], limit=1)
+            return bool(rule) and {
                 'id': rule.id,
                 'log_create': rule.log_create,
                 'log_write': rule.log_write,
                 'log_unlink': rule.log_unlink,
                 'field_names': rule.get_monitored_fields(),
             }
-        else:
-            result = False
-
-        with self._rules_lock:
-            db_cache = self._audit_rules_cache.setdefault(dbname, {})
-            db_cache[model_name] = result
-
-        return result
 
     @api.model
     def _invalidate_rules_cache(self):
-        """Drop the cached audit rules for the current database (MD-02).
-
-        Called from audit.rule create/write/unlink so a rule change takes
-        effect immediately instead of waiting up to _CACHE_TTL seconds. In
-        multi-worker setups each worker still refreshes within the TTL.
-        """
-        dbname = self.env.cr.dbname
-        with self._rules_lock:
-            self._audit_rules_cache.pop(dbname, None)
-            self._audit_cache_timestamps.pop(dbname, None)
+        """Forget the audit rules in every process of this database (MD-02)."""
+        self.env.registry.clear_cache()
 
     def _get_ip_address(self):
         """Extract client IP address from the request.
@@ -274,8 +228,10 @@ class BaseModelAuditHook(models.AbstractModel):
         except Exception:
             return f"ID: {record.id if hasattr(record, 'id') else 'Unknown'}"
 
-    def _serialize_value(self, value):
+    def _serialize_value(self, value, field=None):
         """Serialize a field value to a JSON-compatible format."""
+        if field is not None and field.type == 'boolean':
+            return bool(value)
         if value is False or value is None:
             return None
         if isinstance(value, models.BaseModel):
@@ -315,70 +271,25 @@ class BaseModelAuditHook(models.AbstractModel):
     def _create_audit_log(self, action_type, model_name, res_id, name, details_dict, company_id=None):
         """Create an audit log entry with a chained HMAC integrity hash (CR-02).
 
-        The hash is computed AFTER the ORM create so we use the actual
-        ``create_date`` stored in the database, guaranteeing that
-        ``_recompute_hash`` (and the integrity cron) always reproduce the
-        same value.
-
-        A transaction-level PostgreSQL advisory lock serialises the read of the
-        previous hash and the insert so concurrent transactions never fork the
-        hash chain. All DB operations run inside a savepoint so that a failure
-        here never leaves the cursor in InFailedSqlTransaction state — which
-        would corrupt the caller's business transaction.
+        Everything runs inside a savepoint so that a failure here never leaves
+        the cursor in InFailedSqlTransaction state, which would corrupt the
+        caller's business transaction.
         """
         try:
             with self.env.cr.savepoint():
-                details_json = json.dumps(details_dict, ensure_ascii=False, default=str)
-                user_id = self.env.uid or SUPERUSER_ID
-                ip_address = self._get_ip_address()
                 # CR-09: use the affected record's company; fall back to env.company
                 if company_id is None:
                     company_id = self.env.company.id if self.env.company else False
-
-                # Serialise chain writes and read the tail hash atomically so
-                # concurrent transactions cannot link to the same predecessor.
-                self.env.cr.execute('SELECT pg_advisory_xact_lock(%s)', (_CHAIN_LOCK_KEY,))
-                self.env.cr.execute('SELECT hash FROM audit_log ORDER BY id DESC LIMIT 1')
-                row = self.env.cr.fetchone()
-                previous_hash = (row[0] if row else '') or ''
-
-                # Step 1 — create the record without its own hash first
-                record = self.env['audit.log'].sudo().create({
-                    'user_id': user_id,
+                self.env['audit.log']._append_signed({
+                    'user_id': self.env.uid or SUPERUSER_ID,
                     'name': name or f'{model_name},{res_id}',
                     'model_model': model_name,
                     'res_id': res_id,
-                    'ip_address': ip_address,
+                    'ip_address': self._get_ip_address(),
                     'action_type': action_type,
-                    'details': details_json,
-                    'hash': '',
-                    'previous_hash': previous_hash,
-                    'hash_version': HASH_VERSION_HMAC_CHAIN,
+                    'details': json.dumps(details_dict, ensure_ascii=False, default=str),
                     'company_id': company_id,
                 })
-
-                # Step 2 — HMAC over the full payload (CR-02) using the real
-                # create_date and stored name from the DB.
-                secret = _get_audit_salt(self.env)
-                create_date_str = (
-                    record.create_date.strftime('%Y-%m-%d %H:%M:%S')
-                    if record.create_date else ''
-                )
-                audit_hash = _compute_audit_hash_v2(secret, {
-                    'user_id': user_id,
-                    'model_model': model_name,
-                    'res_id': res_id,
-                    'name': record.name,
-                    'action_type': action_type,
-                    'ip_address': ip_address,
-                    'company_id': company_id,
-                    'create_date': create_date_str,
-                    'details': details_json,
-                    'previous_hash': previous_hash,
-                })
-
-                # Step 3 — write hash using context flag to bypass immutability check
-                record.with_context(_audit_hash_update=True).write({'hash': audit_hash})
         except Exception as e:
             _logger.critical("Failed to create audit log: %s", e)
 
@@ -421,7 +332,7 @@ class BaseModelExtended(models.AbstractModel):
                     continue
                 try:
                     field_value = record[field_name]
-                    serialized = AuditHook._serialize_value(field_value)
+                    serialized = AuditHook._serialize_value(field_value, record._fields[field_name])
                     if serialized is not None:
                         # CR-01: never store sensitive values in clear text.
                         if AuditHook._is_sensitive_field(field_name, sensitive_patterns):
@@ -463,18 +374,24 @@ class BaseModelExtended(models.AbstractModel):
                 if monitored_fields and field_name not in monitored_fields:
                     continue
 
-                try:
-                    old_val = old_record_values.get(field_name)
-                    new_val = record[field_name]
+                if field_name not in record._fields:
+                    continue
 
-                    old_serialized = AuditHook._serialize_value(old_val)
-                    new_serialized = AuditHook._serialize_value(new_val)
+                try:
+                    field = record._fields[field_name]
+                    old_serialized = AuditHook._serialize_value(old_record_values.get(field_name), field)
+                    new_serialized = AuditHook._serialize_value(record[field_name], field)
+
+                    # CR-01: record that a sensitive field changed without
+                    # exposing either value.
+                    sensitive = AuditHook._is_sensitive_field(field_name, sensitive_patterns)
+                    # A password can be written but not read back: it always looks
+                    # empty, before and after.
+                    write_only = sensitive and not field.store
 
                     # Only log if value actually changed
-                    if old_serialized != new_serialized:
-                        # CR-01: record that a sensitive field changed without
-                        # exposing either value.
-                        if AuditHook._is_sensitive_field(field_name, sensitive_patterns):
+                    if old_serialized != new_serialized or write_only:
+                        if sensitive:
                             changes[field_name] = {'old': REDACTED, 'new': REDACTED}
                         else:
                             changes[field_name] = {
@@ -557,9 +474,6 @@ def install_audit_hooks():
         _logger.debug("Audit Security Sentinel: Hooks already installed, skipping")
         return
 
-    # Invalidate the salt cache on (re)install so it is re-read from DB
-    invalidate_salt_cache()
-
     global _original_create, _original_write, _original_unlink
     _original_create = odoo_models.BaseModel.create
     _original_write = odoo_models.BaseModel.write
@@ -572,22 +486,7 @@ def install_audit_hooks():
         Every audit SQL operation runs inside a cr.savepoint() so that
         failures never leave the cursor in InFailedSqlTransaction state.
         """
-        # Skip audit for audit models themselves
-        if self._name in ('audit.log', 'audit.rule', 'base.model.audit.hook'):
-            return _original_create(self, vals_list)
-
-        # Check for active audit rule (savepoint-protected)
-        rule = None
-        try:
-            # flush=False: the rule lookup must NOT force a global flush of the
-            # caller's pending records, which would change constraint and
-            # notification timing in unrelated modules (CR-04).
-            with self.env.cr.savepoint(flush=False):
-                AuditHook = self.env['base.model.audit.hook']
-                rule = AuditHook._get_audit_rule(self._name)
-        except Exception:
-            pass
-
+        rule = _get_rule_for(self)
         if not rule or not rule.get('log_create'):
             return _original_create(self, vals_list)
 
@@ -609,22 +508,7 @@ def install_audit_hooks():
         Every audit SQL operation runs inside a cr.savepoint() so that
         failures never leave the cursor in InFailedSqlTransaction state.
         """
-        # Skip audit for audit models themselves
-        if self._name in ('audit.log', 'audit.rule', 'base.model.audit.hook'):
-            return _original_write(self, vals)
-
-        # Check for active audit rule (savepoint-protected)
-        rule = None
-        try:
-            # flush=False: the rule lookup must NOT force a global flush of the
-            # caller's pending records, which would change constraint and
-            # notification timing in unrelated modules (CR-04).
-            with self.env.cr.savepoint(flush=False):
-                AuditHook = self.env['base.model.audit.hook']
-                rule = AuditHook._get_audit_rule(self._name)
-        except Exception:
-            pass
-
+        rule = _get_rule_for(self)
         if not rule or not rule.get('log_write'):
             return _original_write(self, vals)
 
@@ -668,22 +552,7 @@ def install_audit_hooks():
         Every audit SQL operation runs inside a cr.savepoint() so that
         failures never leave the cursor in InFailedSqlTransaction state.
         """
-        # Skip audit for audit models themselves
-        if self._name in ('audit.log', 'audit.rule', 'base.model.audit.hook'):
-            return _original_unlink(self)
-
-        # Check for active audit rule (savepoint-protected)
-        rule = None
-        try:
-            # flush=False: the rule lookup must NOT force a global flush of the
-            # caller's pending records, which would change constraint and
-            # notification timing in unrelated modules (CR-04).
-            with self.env.cr.savepoint(flush=False):
-                AuditHook = self.env['base.model.audit.hook']
-                rule = AuditHook._get_audit_rule(self._name)
-        except Exception:
-            pass
-
+        rule = _get_rule_for(self)
         if not rule or not rule.get('log_unlink'):
             return _original_unlink(self)
 
