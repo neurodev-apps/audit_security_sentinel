@@ -1,6 +1,10 @@
 # -*- coding: utf-8 -*-
 
 import logging
+from datetime import datetime, time, timedelta
+
+import pytz
+from dateutil.relativedelta import relativedelta
 
 from odoo import api, fields, models, _
 from odoo.exceptions import AccessError
@@ -12,6 +16,38 @@ class AuditLogDashboard(models.Model):
     _inherit = 'audit.log'
 
     @api.model
+    def _day_start(self, day):
+        """Moment when a day starts for the user, in UTC like the dates of the database."""
+        name = self.env.context.get('tz') or self.env.user.tz
+        tz = pytz.timezone(name if name in pytz.all_timezones_set else 'UTC')
+        return tz.localize(datetime.combine(day, time.min)).astimezone(pytz.utc).replace(tzinfo=None)
+
+    @api.model
+    def _get_integrity_status(self):
+        """Result of the last integrity check, and whether it is still worth something.
+
+        The state is ``alert`` (tampered entries), ``pending`` (never checked),
+        ``overdue`` (the scheduled action stopped running) or ``ok``.
+        """
+        ICP = self.env['ir.config_parameter'].sudo()
+        last_check = ICP.get_param('audit_sentinel.last_integrity_check') or False
+        tampered_count = int(ICP.get_param('audit_sentinel.last_tampered_count') or 0)
+        cron = self.env.ref(
+            'audit_security_sentinel.ir_cron_verify_integrity', raise_if_not_found=False)
+        cron = cron and cron.sudo()
+        period = relativedelta(**{cron.interval_type: cron.interval_number}) if cron \
+            else relativedelta(weeks=1)
+        if tampered_count:
+            state = 'alert'
+        elif not last_check:
+            state = 'pending'
+        elif fields.Datetime.to_datetime(last_check) + period + timedelta(days=1) < fields.Datetime.now():
+            state = 'overdue'
+        else:
+            state = 'ok'
+        return {'state': state, 'last_check': last_check, 'tampered_count': tampered_count}
+
+    @api.model
     def get_dashboard_data(self, date_from=False, date_to=False):
         """Return all dashboard KPIs in a single RPC call.
 
@@ -19,9 +55,9 @@ class AuditLogDashboard(models.Model):
         Replaces the previous approach of 5+ separate ORM calls from the
         frontend OWL component.
 
-        :param date_from: Optional start date string 'YYYY-MM-DD HH:MM:SS'.
-                          Defaults to today at 00:00:00.
-        :param date_to:   Optional end date string 'YYYY-MM-DD HH:MM:SS'.
+        :param date_from: Optional start date string 'YYYY-MM-DD HH:MM:SS', in UTC.
+                          Defaults to the start of today for the user.
+        :param date_to:   Optional end date string 'YYYY-MM-DD HH:MM:SS', in UTC.
                           Defaults to now.
         :return: dict with all dashboard data.
         """
@@ -31,8 +67,7 @@ class AuditLogDashboard(models.Model):
 
         # ---- Default date range: today ----
         if not date_from:
-            today = fields.Date.context_today(self)
-            date_from = '%s 00:00:00' % today
+            date_from = fields.Datetime.to_string(self._day_start(fields.Date.context_today(self)))
         if not date_to:
             date_to = fields.Datetime.to_string(fields.Datetime.now())
 
@@ -166,19 +201,17 @@ class AuditLogDashboard(models.Model):
                 'res_id': rec.res_id,
             })
 
-        # ---- 7. Integrity status from system parameters ----
-        ICP = self.env['ir.config_parameter'].sudo()
-        last_integrity_check = ICP.get_param(
-            'audit_sentinel.last_integrity_check', default=_('Never')
-        )
-        last_tampered_count = int(
-            ICP.get_param('audit_sentinel.last_tampered_count', default='0')
-        )
-
-        # ---- 8. Active audit rules count ----
+        # ---- 7. Active audit rules count ----
         total_rules = self.env['audit.rule'].sudo().search_count(
             [('active', '=', True)]
         )
+
+        # ---- 8. Refresh interval from the settings ----
+        try:
+            refresh_interval = int(self.env['ir.config_parameter'].sudo().get_param(
+                'audit_security_sentinel.dashboard_refresh_interval') or 60)
+        except ValueError:
+            refresh_interval = 60
 
         return {
             'total_logs': total_logs,
@@ -190,9 +223,7 @@ class AuditLogDashboard(models.Model):
             'top_models': top_models,
             'top_users': top_users,
             'recent_logs': recent_logs,
-            'integrity_status': {
-                'last_check': last_integrity_check,
-                'tampered_count': last_tampered_count,
-            },
+            'integrity_status': self._get_integrity_status(),
             'total_rules': total_rules,
+            'refresh_interval': max(refresh_interval, 10),
         }

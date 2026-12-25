@@ -14,6 +14,9 @@ class TestAuditHook(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        # The database may have rules of its own.
+        cls.env['audit.rule'].sudo().search([]).write({'active': False})
+        cls.env.flush_all()
         # Create an audit rule monitoring res.partner
         partner_model = cls.env['ir.model'].search(
             [('model', '=', 'res.partner')], limit=1
@@ -25,10 +28,6 @@ class TestAuditHook(TransactionCase):
             'log_write': True,
             'log_unlink': True,
         })
-        # Invalidate the audit hook cache so the new rule is picked up
-        hook = cls.env['base.model.audit.hook']
-        hook._audit_rules_cache.clear()
-        hook._audit_cache_timestamps.clear()
 
     def _get_audit_logs(self, model_model, res_id, action_type=None):
         """Helper: search audit.log for entries matching model, res_id, and optionally action_type."""
@@ -191,11 +190,6 @@ class TestAuditHook(TransactionCase):
         """Deactivating an audit rule must stop logging for that model."""
         # Deactivate the rule
         self.audit_rule.sudo().write({'active': False})
-        # Clear cache so the deactivation takes effect
-        hook = self.env['base.model.audit.hook']
-        hook._audit_rules_cache.clear()
-        hook._audit_cache_timestamps.clear()
-
         partner = self.env['res.partner'].create({'name': 'No Log Partner'})
         logs = self._get_audit_logs('res.partner', partner.id, 'create')
         self.assertEqual(
@@ -205,8 +199,31 @@ class TestAuditHook(TransactionCase):
 
         # Reactivate for subsequent tests
         self.audit_rule.sudo().write({'active': True})
-        hook._audit_rules_cache.clear()
-        hook._audit_cache_timestamps.clear()
+
+    def test_archiving_is_logged_as_false(self):
+        """An unchecked box is a value, not an empty field."""
+        import json
+        partner = self.env['res.partner'].create({'name': 'Archived Partner'})
+        partner.write({'active': False})
+        log = self._get_audit_logs('res.partner', partner.id, 'write')[:1]
+        self.assertEqual(json.loads(log.details)['changes'], {'active': {'old': True, 'new': False}})
+
+    def test_models_without_rule_cost_no_queries(self):
+        """Looking for the rule must not add queries to every write of the system."""
+        from ..models.audit_hook import _get_rule_for
+        country = self.env['res.country'].search([], limit=1)
+        _get_rule_for(country)
+        with self.assertQueryCount(0):
+            self.assertFalse(_get_rule_for(country))
+
+    def test_uninstalling_elsewhere_does_not_stop_the_audit(self):
+        """The same process may serve a copy of the database where it is uninstalled."""
+        from odoo.addons.audit_security_sentinel import uninstall_hook
+        with self.registry.cursor() as cr:
+            uninstall_hook(self.env(cr=cr))
+            cr.rollback()
+        partner = self.env['res.partner'].create({'name': 'Still Audited'})
+        self.assertTrue(self._get_audit_logs('res.partner', partner.id, 'create'))
 
     def test_log_details_is_valid_json(self):
         """The details field of an audit log must contain valid JSON."""

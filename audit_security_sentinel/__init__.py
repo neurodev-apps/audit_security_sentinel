@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
 
+import secrets
+
 from . import models
 from . import wizard
 
@@ -14,29 +16,40 @@ def post_load():
     install_audit_hooks()
 
 
-def uninstall_hook(env):
-    """Clean up when the module is uninstalled.
+def post_init_hook(env):
+    """Create the secret that signs the entries before the first one arrives."""
+    from .models.audit_hook import SALT_PARAM
 
-    1. Restores the original BaseModel.create/write/unlink methods.
-    2. Removes the hash salt from system parameters (it would be invalid anyway).
-    3. Clears the in-memory salt cache.
+    ICP = env['ir.config_parameter'].sudo()
+    if not ICP.get_param(SALT_PARAM):
+        ICP.set_param(SALT_PARAM, secrets.token_hex(32))
+    give_first_role(env)
 
-    Note: audit.log and audit.rule records are NOT deleted on uninstall —
-    they remain in the database as a permanent compliance record.
+
+def give_first_role(env):
+    """The menus show up only for those who have a role, and at first nobody has one.
+
+    The administrator starts with it, and hands out the others.
     """
-    from .models.audit_hook import remove_audit_hooks, invalidate_salt_cache
+    admin = env.ref('base.user_admin', raise_if_not_found=False)
+    taken = env.ref('audit_security_sentinel.group_audit_user').users.filtered('active')
+    if admin and not taken:
+        env.ref('audit_security_sentinel.group_audit_manager').users = [(4, admin.id)]
 
-    # Restore original ORM methods
-    remove_audit_hooks()
 
-    # Remove module system parameters
+def uninstall_hook(env):
+    """Remove the system parameters of the module, the secret among them.
+
+    The methods of BaseModel stay wrapped: this process may serve other databases
+    that still use the module, and without it the wrappers do nothing.
+
+    Uninstalling deletes the audit log, as Odoo does with every table of a module:
+    export the report first if it has to be kept.
+    """
     ICP = env['ir.config_parameter'].sudo()
     for param_key in [
         'audit_security_sentinel.hash_salt',
         'audit_sentinel.last_integrity_check',
         'audit_sentinel.last_tampered_count',
     ]:
-        ICP.set_param(param_key, '')
-
-    # Clear in-memory salt cache
-    invalidate_salt_cache()
+        ICP.set_param(param_key, False)

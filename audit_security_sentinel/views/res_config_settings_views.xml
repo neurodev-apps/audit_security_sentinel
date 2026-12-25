@@ -11,7 +11,7 @@
                     <block title="Audit Log Settings" name="audit_log_settings">
                         <setting
                             string="Log Retention"
-                            help="Define how many days audit log records are kept before automatic purge.">
+                            help="Define how many days audit log records are kept (0 keeps everything). The purge only runs once its scheduled action, which ships disabled, is turned on.">
                             <div class="content-group">
                                 <div class="row mt-2">
                                     <label for="audit_retention_days" class="col-lg-4 o_light_label"/>

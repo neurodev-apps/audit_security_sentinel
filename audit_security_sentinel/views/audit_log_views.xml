@@ -48,7 +48,7 @@
                     <!-- CR-07: change details are restricted to Compliance Officers.
                          Audit Users only see metadata above. -->
                     <group string="Change Details" groups="audit_security_sentinel.group_audit_manager">
-                        <field name="details" nolabel="1" widget="text"/>
+                        <field name="details" nolabel="1" colspan="2" widget="text"/>
                     </group>
                 </sheet>
             </form>

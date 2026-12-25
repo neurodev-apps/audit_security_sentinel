@@ -4,6 +4,8 @@
     <template id="report_audit">
         <t t-call="web.html_container">
             <t t-foreach="docs" t-as="wizard">
+                <t t-set="data" t-value="reports[wizard.id]"/>
+                <t t-set="failed" t-value="data['integrity']['failed']"/>
                 <t t-call="web.external_layout">
                     <div class="page" style="font-family: 'Segoe UI', Arial, sans-serif;">
 
@@ -51,8 +53,7 @@
                                 </div>
                                 <div class="col-4 text-center">
                                     <div style="background: #f4f6f9; border-radius: 8px; padding: 16px;">
-                                        <p style="font-size: 28px; font-weight: bold; margin: 0;"
-                                           t-attf-style="color: #{data.get('integrity', {}).get('failed', 0) > 0 and '#CC0000' or '#006600'};">
+                                        <p t-attf-style="font-size: 28px; font-weight: bold; margin: 0; color: #{'#CC0000' if failed else '#006600'};">
                                             <t t-esc="data.get('integrity', {}).get('passed', 0)"/>
                                             /
                                             <t t-esc="data.get('integrity', {}).get('total_checked', 0)"/>
@@ -63,9 +64,8 @@
                                     </div>
                                 </div>
                                 <div class="col-4 text-center">
-                                    <div t-attf-style="background: #{data.get('integrity', {}).get('failed', 0) > 0 and '#fff0f0' or '#f0fff0'}; border-radius: 8px; padding: 16px;">
-                                        <p style="font-size: 28px; font-weight: bold; margin: 0;"
-                                           t-attf-style="color: #{data.get('integrity', {}).get('failed', 0) > 0 and '#CC0000' or '#006600'};">
+                                    <div t-attf-style="background: #{'#fff0f0' if failed else '#f0fff0'}; border-radius: 8px; padding: 16px;">
+                                        <p t-attf-style="font-size: 28px; font-weight: bold; margin: 0; color: #{'#CC0000' if failed else '#006600'};">
                                             <t t-esc="data.get('integrity', {}).get('failed', 0)"/>
                                         </p>
                                         <p style="color: #888; margin: 4px 0 0 0; font-size: 12px;">
@@ -86,8 +86,8 @@
                             <table class="table table-sm table-bordered" style="font-size: 11px; margin-top: 8px;">
                                 <thead>
                                     <tr style="background: #1B2A4A; color: white;">
-                                        <th style="padding: 6px 10px;">Action Type</th>
-                                        <th style="padding: 6px 10px; text-align: right;">Count</th>
+                                        <th style="color: white; padding: 6px 10px;">Action Type</th>
+                                        <th style="color: white; padding: 6px 10px; text-align: right;">Count</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -115,8 +115,8 @@
                             <table class="table table-sm table-bordered" style="font-size: 11px; margin-top: 8px;">
                                 <thead>
                                     <tr style="background: #1B2A4A; color: white;">
-                                        <th style="padding: 6px 10px;">Model</th>
-                                        <th style="padding: 6px 10px; text-align: right;">Count</th>
+                                        <th style="color: white; padding: 6px 10px;">Model</th>
+                                        <th style="color: white; padding: 6px 10px; text-align: right;">Count</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -144,8 +144,8 @@
                             <table class="table table-sm table-bordered" style="font-size: 11px; margin-top: 8px;">
                                 <thead>
                                     <tr style="background: #1B2A4A; color: white;">
-                                        <th style="padding: 6px 10px;">User</th>
-                                        <th style="padding: 6px 10px; text-align: right;">Count</th>
+                                        <th style="color: white; padding: 6px 10px;">User</th>
+                                        <th style="color: white; padding: 6px 10px; text-align: right;">Count</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -177,7 +177,8 @@
                                     </p>
                                     <p style="margin: 4px 0 0 0; color: #444; font-size: 11px;">
                                         <t t-esc="data.get('integrity', {}).get('total_checked', 0)"/>
-                                        records verified. No evidence of tampering detected.
+                                        records verified: every one of the period, listed or not, with its
+                                        signature and its place in the chain. No evidence of tampering detected.
                                     </p>
                                 </div>
                             </t>
@@ -213,15 +214,15 @@
                             <table class="table table-sm table-bordered" style="font-size: 9px; margin-top: 8px;">
                                 <thead>
                                     <tr style="background: #1B2A4A; color: white;">
-                                        <th style="padding: 4px 6px;">Date</th>
-                                        <th style="padding: 4px 6px;">User</th>
-                                        <th style="padding: 4px 6px;">Action</th>
-                                        <th style="padding: 4px 6px;">Model</th>
-                                        <th style="padding: 4px 6px;">Resource</th>
-                                        <th style="padding: 4px 6px;">ID</th>
-                                        <th style="padding: 4px 6px;">IP Address</th>
+                                        <th style="color: white; padding: 4px 6px;">Date</th>
+                                        <th style="color: white; padding: 4px 6px;">User</th>
+                                        <th style="color: white; padding: 4px 6px;">Action</th>
+                                        <th style="color: white; padding: 4px 6px;">Model</th>
+                                        <th style="color: white; padding: 4px 6px;">Resource</th>
+                                        <th style="color: white; padding: 4px 6px;">ID</th>
+                                        <th style="color: white; padding: 4px 6px;">IP Address</th>
                                         <t t-if="data.get('include_details')">
-                                            <th style="padding: 4px 6px;">Details</th>
+                                            <th style="color: white; padding: 4px 6px;">Details</th>
                                         </t>
                                     </tr>
                                 </thead>

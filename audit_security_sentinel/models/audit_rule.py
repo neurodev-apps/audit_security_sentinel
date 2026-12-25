@@ -22,9 +22,9 @@ class AuditRule(models.Model):
         index=True,
         domain=[
             ('transient', '=', False),
-            ('model', 'not like', 'ir.%'),
-            ('model', 'not like', 'bus.%'),
-            ('model', 'not like', 'base.%'),
+            '!', ('model', '=like', 'ir.%'),
+            '!', ('model', '=like', 'bus.%'),
+            '!', ('model', '=like', 'base.%'),
             ('model', '!=', 'audit.log'),
             ('model', '!=', 'audit.rule'),
         ],

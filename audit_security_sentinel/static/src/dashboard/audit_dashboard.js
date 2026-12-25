@@ -6,21 +6,26 @@ import { useService } from "@web/core/utils/hooks";
 import { loadBundle } from "@web/core/assets";
 import { Dialog } from "@web/core/dialog/dialog";
 import { KeepLast } from "@web/core/utils/concurrency";
+import { deserializeDateTime, serializeDateTime } from "@web/core/l10n/dates";
 import { _t } from "@web/core/l10n/translation";
 import { user } from "@web/core/user";
 
+const { DateTime } = luxon;
+
 const REFRESH_DEFAULT = 60;
 
+// The server works in UTC. Everything here goes through luxon, that Odoo sets to
+// the timezone of the user.
+
 /**
- * Format a date/time string to a human-readable locale string.
+ * Format a date/time of the server to a human-readable locale string.
  * Returns empty string for falsy values.
  */
 function _fmtDate(dateStr) {
     if (!dateStr) {
         return "";
     }
-    const d = new Date(dateStr + "Z");
-    return d.toLocaleString(undefined, {
+    return deserializeDateTime(dateStr).toLocaleString({
         year: "numeric",
         month: "short",
         day: "2-digit",
@@ -31,24 +36,32 @@ function _fmtDate(dateStr) {
 }
 
 /**
- * Format a date/time string to short time only (HH:MM).
+ * Format a date/time of the server to its hour and, if asked, its day.
  */
-function _fmtTime(dateStr) {
+function _fmtHour(dateStr, withDay) {
     if (!dateStr) {
         return "";
     }
-    const d = new Date(dateStr + "Z");
-    return d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+    const day = withDay ? { month: "short", day: "numeric" } : {};
+    return deserializeDateTime(dateStr).toLocaleString({
+        ...day,
+        hour: "2-digit",
+        minute: "2-digit",
+    });
 }
 
 /**
- * Return YYYY-MM-DD for a JS Date object.
+ * Return YYYY-MM-DD for the day that is some days before today.
  */
-function _toDateStr(d) {
-    const yyyy = d.getFullYear();
-    const mm = String(d.getMonth() + 1).padStart(2, "0");
-    const dd = String(d.getDate()).padStart(2, "0");
-    return `${yyyy}-${mm}-${dd}`;
+function _dayBefore(days) {
+    return DateTime.now().minus({ days }).toISODate();
+}
+
+/**
+ * Convert a local day and time to a date/time of the server.
+ */
+function _toServer(dayStr, time) {
+    return serializeDateTime(DateTime.fromISO(`${dayStr}T${time}`));
 }
 
 // ---------------------------------------------------------------------------
@@ -126,6 +139,10 @@ class AuditLogDetailDialog extends Component {
         return map[this.props.log.action_type] || "";
     }
 
+    formatDate(dateStr) {
+        return _fmtDate(dateStr);
+    }
+
     formatValue(val) {
         if (val === null || val === undefined || val === "") {
             return "(empty)";
@@ -182,15 +199,12 @@ export class AuditDashboard extends Component {
         // Non-reactive countdown value — updated imperatively to avoid per-second re-renders
         this._countdown = REFRESH_DEFAULT;
 
-        // Date range helpers
-        const today = new Date();
-
         this.state = useState({
             isLoading: true,
             error: null,
             rangeKey: "today",
-            dateFrom: _toDateStr(today),
-            dateTo: _toDateStr(today),
+            dateFrom: _dayBefore(0),
+            dateTo: _dayBefore(0),
             // Auto-refresh
             autoRefresh: true,
             refreshInterval: REFRESH_DEFAULT,
@@ -205,7 +219,7 @@ export class AuditDashboard extends Component {
             topModels: [],
             topUsers: [],
             recentLogs: [],
-            integrityStatus: { last_check: "Never", tampered_count: 0 },
+            integrityStatus: { state: "pending", last_check: false, tampered_count: 0 },
         });
 
         onWillStart(async () => {
@@ -248,8 +262,8 @@ export class AuditDashboard extends Component {
     async loadDashboardData() {
         this.state.isLoading = true;
         try {
-            const dateFrom = this.state.dateFrom + " 00:00:00";
-            const dateTo = this.state.dateTo + " 23:59:59";
+            const dateFrom = _toServer(this.state.dateFrom, "00:00:00");
+            const dateTo = _toServer(this.state.dateTo, "23:59:59");
             // KeepLast ensures only the most recent in-flight call is applied (C-06)
             const data = await this._keepLast.add(
                 this.orm.call("audit.log", "get_dashboard_data", [dateFrom, dateTo])
@@ -264,10 +278,8 @@ export class AuditDashboard extends Component {
             this.state.topModels = data.top_models || [];
             this.state.topUsers = data.top_users || [];
             this.state.recentLogs = data.recent_logs || [];
-            this.state.integrityStatus = data.integrity_status || {
-                last_check: "Never",
-                tampered_count: 0,
-            };
+            this.state.integrityStatus = data.integrity_status;
+            this.state.refreshInterval = data.refresh_interval || REFRESH_DEFAULT;
             // Signal onPatched to re-render charts after OWL updates the DOM (C-08)
             this._chartsNeedUpdate = true;
         } catch (err) {
@@ -279,6 +291,11 @@ export class AuditDashboard extends Component {
 
     async refreshData() {
         this.state.error = null;
+        if (this.state.rangeKey !== "custom") {
+            // The dashboard may stay open from one day to the next.
+            this.state.dateFrom = _dayBefore({ today: 0, "7days": 7, "30days": 30 }[this.state.rangeKey]);
+            this.state.dateTo = _dayBefore(0);
+        }
         await this.loadDashboardData();
         // Chart re-rendering is handled by onPatched after state update (C-08)
         this._countdown = this.state.refreshInterval;
@@ -292,25 +309,10 @@ export class AuditDashboard extends Component {
     // -----------------------------------------------------------------------
 
     setRange(key) {
-        const today = new Date();
-        let from = new Date();
-        switch (key) {
-            case "today":
-                from = today;
-                break;
-            case "7days":
-                from.setDate(today.getDate() - 7);
-                break;
-            case "30days":
-                from.setDate(today.getDate() - 30);
-                break;
-            case "custom":
-                this.state.rangeKey = "custom";
-                return; // Don't reload, user will pick dates
-        }
         this.state.rangeKey = key;
-        this.state.dateFrom = _toDateStr(from);
-        this.state.dateTo = _toDateStr(today);
+        if (key === "custom") {
+            return; // Don't reload, user will pick dates
+        }
         this.refreshData();
     }
 
@@ -438,7 +440,8 @@ export class AuditDashboard extends Component {
             this._activityChart.destroy();
         }
         const data = this.state.activityByHour;
-        const labels = data.map((d) => _fmtTime(d.hour));
+        const withDay = this.state.dateFrom !== this.state.dateTo;
+        const labels = data.map((d) => _fmtHour(d.hour, withDay));
         const values = data.map((d) => d.count);
         this._activityChart = new window.Chart(canvas, {
             type: "line",
@@ -618,8 +621,13 @@ export class AuditDashboard extends Component {
         }
     }
 
-    get integrityOk() {
-        return (this.state.integrityStatus.tampered_count || 0) === 0;
+    get integrityLabel() {
+        return {
+            ok: _t("Integrity Verified"),
+            alert: _t("Integrity Alert"),
+            overdue: _t("Integrity check overdue: its scheduled action is not running"),
+            pending: _t("Integrity not verified yet"),
+        }[this.state.integrityStatus.state];
     }
 
     get topUserMax() {
@@ -640,7 +648,7 @@ export class AuditDashboard extends Component {
     openAuditLogs() {
         this.action.doAction({
             type: "ir.actions.act_window",
-            name: "Audit Logs",
+            name: _t("Audit Logs"),
             res_model: "audit.log",
             view_mode: "list,form",
             views: [[false, "list"], [false, "form"]],
@@ -651,7 +659,7 @@ export class AuditDashboard extends Component {
     openAuditRules() {
         this.action.doAction({
             type: "ir.actions.act_window",
-            name: "Audit Rules",
+            name: _t("Audit Rules"),
             res_model: "audit.rule",
             view_mode: "list,form",
             views: [[false, "list"], [false, "form"]],
@@ -677,7 +685,7 @@ export class AuditDashboard extends Component {
     openLogForm(logId) {
         this.action.doAction({
             type: "ir.actions.act_window",
-            name: "Audit Log",
+            name: _t("Audit Log"),
             res_model: "audit.log",
             res_id: logId,
             view_mode: "form",
